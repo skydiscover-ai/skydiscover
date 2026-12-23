@@ -1,0 +1,43 @@
+{
+ "args": {
+  "attention-backend": "aiter",
+  "enable-hierarchical-cache": true,
+  "enable-metrics": true,
+  "expert-parallel-size": "8",
+  "hicache-io-backend": "kernel",
+  "hicache-mem-layout": "page_first",
+  "hicache-size": "253",
+  "hicache-write-policy": "write_through",
+  "kv-cache-dtype": "fp8_e4m3",
+  "max-running-requests": "128",
+  "mem-fraction-static": "0.85",
+  "page-size": "16",
+  "prefill-decode-interval": "20",
+  "random-seed": "42",
+  "reasoning-parser": "muse",
+  "scheduler-recv-interval": "20",
+  "speculative-algorithm": "DFLASH",
+  "speculative-draft-attention-backend": "triton",
+  "speculative-draft-model-path": "RadixArk/Muse-Spark-Open-DFlash2",
+  "speculative-draft-window-size": "2048",
+  "speculative-num-draft-tokens": "8",
+  "swa-full-tokens-ratio": "0.2",
+  "tensor-parallel-size": "8",
+  "tokenizer-worker-num": "4",
+  "tool-call-parser": "muse",
+  "watchdog-timeout": "1800"
+ },
+ "env": {
+  "PYTHONNOUSERSITE": "1",
+  "SGLANG_TIMEOUT_KEEP_ALIVE": "900",
+  "SGLANG_USE_AITER": "1",
+  "SGLANG_USE_AITER_UNIFIED_ATTN": "1",
+  "MUSE_MOE_BACKEND": "flydsl",
+  "HF_HUB_OFFLINE": "1",
+  "SGLANG_SIMULATE_ACC_LEN": "4.05",
+  "SGLANG_SIMULATE_ACC_METHOD": "match-expected",
+  "SGLANG_SIMULATE_ACC_TOKEN_MODE": "real-draft-token",
+  "HF_HOME": "/hf",
+  "HF_HUB_CACHE": "/hf/hub"
+ }
+}

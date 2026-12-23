@@ -1,0 +1,3 @@
+Make the four C kernels in src/kernel.c execute fewer instructions without changing a single bit of
+their output. src/kernel.c is the only file the grade uses. SPEC.md in your workspace explains the
+score, the correctness checks, and the frozen files.

@@ -9,13 +9,23 @@ SkyDiscover uses [uv](https://docs.astral.sh/uv/).
 ```bash
 git clone https://github.com/skydiscover-ai/skydiscover
 cd skydiscover
-uv sync --extra dev
+uv sync --extra dev --extra skyopt
 ```
 
 ## Running the tests
 
 ```bash
 uv run pytest tests/ -m "not slow and not integration"
+```
+
+The SkyOpt tests need Linux (`/proc`, CPU affinity, and `setsid`) and skip elsewhere, except the
+hook tests.
+
+The `/skyopt` guard hooks run under the system `python3`, which can be older than 3.10, so CI also
+runs their tests under Python 3.8:
+
+```bash
+uv run --no-project --python 3.8 --with pytest pytest tests/skyopt/test_hooks.py
 ```
 
 ## Formatting and lint

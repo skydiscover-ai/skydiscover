@@ -1,0 +1,59 @@
+{
+  "about": "Worked example: Muse Spark Open 816B-A42B MXFP4 served by SGLang on 8x AMD MI355X, scored on InferenceX AgentX at c64. Copy this folder to config/ and change every value for your own setup.",
+  "model": "amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4",
+  "snapshot": "/hf/hub/models--amd--Muse-Spark-Open-816B-A42B-Quark-MXFP4/snapshots/c7bc74fd64371315a091bc15f9723882eead0dc1",
+  "result_prefix": "musespark",
+  "harness": "/srv/infx-harness",
+  "client_python": "/srv/skyopt/venv-client/bin/python",
+  "client_runtime": "/srv/skyopt/agentx-runtime",
+  "engine": {
+    "package": "sglang",
+    "launch": ["-m", "sglang.launch_server"],
+    "model_flag": "--model-path",
+    "name_flag": "--served-model-name",
+    "context_flag": "context-length",
+    "health_path": "/health",
+    "flush_path": "/flush_cache",
+    "simulate_env_prefix": "SGLANG_SIMULATE_",
+    "accept_len_regex": "accept len: ([\\d.]+)"
+  },
+  "benchmark": {
+    "inferencex_commit": "a87a377ee",
+    "image": "lmsysorg/sglang-rocm:muse-spark-open-1020@sha256:7343002d0dc2c1e525c0563f0c5c0377b471f966b3d604343b93a6366c2f7935",
+    "vendor": "amd",
+    "env_file": "harness.env",
+    "recipe_dir": "benchmarks/single_node/srt-slurm-recipes/musespark/sglang/mi355x-fp4-mtp",
+    "override": "override_tp8_c{conc}",
+    "concurrencies": [1, 2, 4, 8, 16, 32, 48, 64],
+    "offload": {
+      "min_concurrency": 16,
+      "kv": "dram",
+      "backend": "hicache",
+      "metadata": {"name": "hicache"},
+      "dram_gb": 2549
+    },
+    "routing": [
+      {"recipe": "agentic_kvn.yaml", "min": 10, "max": 28, "if_serve_json_has": "kvnone_c{conc}", "offload": false},
+      {"recipe": "agentic_hiconc.yaml", "concurrencies": [20, 28, 40, 56]},
+      {"recipe": "agentic_hiconc.yaml", "min": 65},
+      {"recipe": "agentic.yaml"}
+    ],
+    "pins": [
+      {"repo": "amd/Muse-Spark-Open-816B-A42B-Quark-MXFP4", "revision": "c7bc74fd64371315a091bc15f9723882eead0dc1"},
+      {"repo": "RadixArk/Muse-Spark-Open-DFlash2", "revision": "46c90f412549c472941a68382d91a99e5e6372a0"},
+      {"repo": "semianalysisai/cc-traces-weka-062126", "revision": "23f152f6f0f9399a85901b89a6458def0ef16729", "type": "dataset"}
+    ]
+  },
+  "points": [["hicache", 64]],
+  "window_s": 3600,
+  "fixed_args": [
+    "model-path", "served-model-name", "host", "port", "kv-cache-dtype", "speculative-algorithm",
+    "speculative-draft-model-path", "speculative-num-draft-tokens"
+  ],
+  "gate_shape": "hicache",
+  "gate_args": {"hicache-size": 16, "max-total-tokens": 262144, "context-length": 32768},
+  "accuracy_passes": [["c64", 64, null], ["c64 again", 64, null], ["c8", 8, 300], ["c1", 1, 100]],
+  "exactness": {"prompts": 29, "max_tokens": 200},
+  "timeout_s": 30000,
+  "noise_threshold": 0.02
+}

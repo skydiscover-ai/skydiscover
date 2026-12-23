@@ -1,0 +1,12 @@
+{
+  "name": "skyopt",
+  "displayName": "SkyOpt",
+  "version": "0.2.0",
+  "description": "/skyopt: a fleet of coding agents optimizes an existing codebase against its own trusted evaluator; each writer climbs a cheap yardstick whose fidelity is checked against real grades. Includes the /skyopt skill, its role briefs, and its guard hooks. Also install the skydiscover Python package, whose scripts grade and finalize: uv pip install 'skydiscover[skyopt] @ git+https://github.com/skydiscover-ai/skydiscover' (or run from a source checkout).",
+  "author": {
+    "name": "SkyDiscover team"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["optimization", "agents", "performance", "kernels", "fidelity"],
+  "commands": "./adapters/claude/commands/"
+}

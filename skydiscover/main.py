@@ -1,16 +1,17 @@
 """The skydiscover command: one entry point per module.
 
     skydiscover optimize <program> <evaluator> --search evox   # Optimize
-    skydiscover init                                           # Synthesize: wire /skysynth into your coding agent
+    skydiscover init                                           # wire /skysynth and /skyopt
     skydiscover viewer <checkpoint>                            # replay a finished Optimize run
 
 optimize and viewer forward everything after the subcommand to skydiscover.optimize.cli and
 skydiscover.optimize.extras.monitor.viewer.
 
-init installs the /skysynth skill, its agent roles, and the hook that runs the tests before anything
-is delivered into the coding agents it finds on PATH (Claude Code, Cursor, Codex, pi), or the one named with --agent, and creates the
-.skydiscover/ working directory. The wiring is symlinks into the installed package, so re-run init
-after upgrading skydiscover. Wiring one agent leaves the others untouched.
+init wires /skysynth (its skill, agent roles, and hook) into each coding agent on PATH (Claude
+Code, Cursor, Codex, pi) or the one named with --agent, and /skyopt (its skill and guard hooks)
+into Claude Code. It also creates the .skydiscover/ working directory. The wiring points into the
+installed package, so re-run init after upgrading skydiscover. Wiring one agent leaves the others
+untouched.
 """
 
 from __future__ import annotations
@@ -108,14 +109,14 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser(
         "init",
-        help="set up /skysynth in your coding agent: the skill, the agent roles, and the hook "
-        "that runs the tests before anything is delivered",
+        help="set up /skysynth and /skyopt in your coding agent: the skills, the agent roles, and "
+        "their hooks",
     )
     p.add_argument("--path", default=".", help="project directory to set up (default: cwd)")
     p.add_argument(
         "--no-hook",
         action="store_true",
-        help="don't install the hook that runs the tests before anything is delivered",
+        help="don't install the hooks (the /skysynth delivery check and the /skyopt guards)",
     )
     p.add_argument(
         "--agent",
@@ -159,6 +160,11 @@ def _run_init(args: argparse.Namespace) -> int:
     project.mkdir(parents=True, exist_ok=True)
     for agent in agents:
         _wire(agent, project, no_hook=args.no_hook)
+    fleet = "claude" in agents  # only Claude Code runs the /skyopt fleet
+    if fleet:
+        from skydiscover.skyopt import install
+
+        install.wire(project, no_hook=args.no_hook)
     from skydiscover.synthesize.spec.paths import outputs, runs
 
     runs_dir = runs()  # .skydiscover unless config.toml or $SKYDISCOVER_RUNS says otherwise
@@ -188,7 +194,18 @@ def _run_init(args: argparse.Namespace) -> int:
     print()
     print(f"  Try it: {how}")
     print(f"     {paint('36;1', '/skysynth')}  a fast in-memory key-value store")
-    print(f"  The result lands in {outputs()}/<name>_<timestamp>/best/; start with spec.md there.")
+    if fleet:
+        only = "  (in Claude Code)" if len(agents) > 1 else ""
+        demo = "benchmarks/skyopt/cpu-smoke/hotloop"
+        target = demo if (project / demo).is_dir() else "<task dir>"
+        print(f"     {paint('36;1', '/skyopt')}    {target}{only}")
+    else:
+        print("  /skyopt runs in Claude Code only: skydiscover init --agent claude")
+    print(f"  /skysynth results land in {outputs()}/<name>_<timestamp>/best/; start with spec.md.")
+    if fleet:
+        print(
+            "  /skyopt results land in outputs/skyopt/<slug>_<timestamp>/; start with result.json."
+        )
     print()
     return 0
 

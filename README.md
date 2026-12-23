@@ -21,6 +21,7 @@ SkyDiscover is an open-source framework from UC Berkeley that uses AI to discove
 
 1. **Optimize**: improve an algorithm or a component of your system. You provide a way to score solutions, and evolutionary search finds programs that score better and better.
 2. **Synthesize**: build an end-to-end system. You describe it in plain text or a formal spec, and coding agents build it specialized Just-in-Time for your workload, hardware, and requirements.
+3. **SkyOpt**: speed up a system you already have. You provide the benchmark you already trust, and a team of coding agents finds changes that hold up when re-measured.
 
 SkyDiscover works with Claude Code, Codex, Cursor, and Pi, and with any OpenAI-compatible model.
 
@@ -30,6 +31,7 @@ SkyDiscover works with Claude Code, Codex, Cursor, and Pi, and with any OpenAI-c
 
 ## 📰 News
 
+- **[2026/12]** 🎉 We released SkyOpt, which lets a team of coding agents speed up a system you already have, against the benchmark you already trust! [[Paper](https://arxiv.org/abs/2610.17184)]
 - **[2026/09]** 🎉 We released SkyDiscover-Synthesize (SkySynth), which lets you build trustworthy Just-in-Time systems specialized for your workload! [[Blog](https://skydiscover-ai.github.io/blog-skysynth.html)]
 - **[2026/07]** 🎉 EvoX is accepted to COLM 2026!
 - **[2026/05]** 🎉 We released two papers on synthesizing end-to-end systems that are correct by proof [[Paper](https://arxiv.org/abs/2605.23109)] or by test [[Paper](https://arxiv.org/abs/2605.24096)]!
@@ -46,7 +48,7 @@ cd skydiscover
 uv sync
 ```
 
-Optimize needs an LLM API key; Synthesize needs a coding agent (each set up in its section below).
+Optimize needs an LLM API key; Synthesize needs a coding agent (each set up in its section below). SkyOpt needs Claude Code on Linux and one extra: `uv sync --extra skyopt`.
 
 More setup options are in the [installation guide](docs/content/docs/installation.mdx).
 
@@ -111,6 +113,42 @@ codex plugin add skysynth
 
 Your system lands in `outputs/synthesize/<slug>_<timestamp>/best/artifact/` (`<slug>` is a short name made from your prompt), with `spec.md` beside it saying what it guarantees and how it scored. The [full Synthesize guide](skydiscover/synthesize/README.md) covers how the agents work, both approaches, and adding a domain. The [tutorial](skydiscover/synthesize/examples/tutorial/) walks through a full synthesis; its notebook replays our run.
 
+## ⚡ SkyOpt
+
+SkyOpt speeds up a system you already have, against the benchmark you already trust. Where SkyDiscover-Optimize evolves a program against a scoring function you write, SkyOpt has a team of coding agents work on the whole codebase in parallel: each agent picks a target and builds a cheap yardstick for it, a fidelity test checks every yardstick against real grades, and only gains that hold up when re-measured are reported.
+
+SkyOpt packages the [DuoDiscover](https://arxiv.org/abs/2610.17184) method. The paper reports these results for its implementation:
+
+- **SWE-fficiency-Lite (100 tasks)**: a 15.02x geometric-mean speedup, against 6.90x for the human expert patches
+- **SOL-ExecBench (235 GPU kernels)**: first place on 121 kernels and the top three on 212 on NVIDIA's leaderboard at submission
+- **vLLM and SQLite**: 1.92x and 1.38x over the base code of these heavily optimized engines, against 1.07x and 1.12x for Claude Code
+
+### Quick start
+
+SkyOpt needs Linux. The demo task also needs at least 4 CPU cores, `cc`, `make`, and `valgrind`. Install the `skyopt` extra, then wire `/skyopt` into Claude Code, which runs the agents:
+
+```bash
+uv sync --extra skyopt
+uv run skydiscover init --agent claude
+```
+
+Then prompt Claude Code from the repository root:
+
+```
+/skyopt benchmarks/skyopt/cpu-smoke/hotloop with 2 writers and a control for 30 minutes
+```
+
+The agents run many shell commands, and Claude Code asks you to approve each one unless your permission settings allow it. To run without prompts, start Claude Code with `--dangerously-skip-permissions` in a container or as a separate user (see the [trust model](skydiscover/skyopt/README.md#-trust-model)).
+
+You can also install it as a Claude Code plugin:
+
+```bash
+/plugin marketplace add skydiscover-ai/skydiscover
+/plugin install skyopt
+```
+
+A task is a directory with an `adapter.py` that grades the code and a `prompt.txt` that states the goal. The result lands in `outputs/skyopt/<slug>_<timestamp>/` (`<slug>` is the task directory's name): `result.json` holds the verdict and the re-measured score, `best/` the reported code, and `patch.diff` its changes. The [full SkyOpt guide](skydiscover/skyopt/README.md) covers how a run works, writing a task, long runs, and the included tasks.
+
 ## 🤝 Contributing
 
 Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, testing, and pull request guidelines.
@@ -143,6 +181,20 @@ If you use SkyDiscover-Synthesize, please also cite:
   month        = sep,
   howpublished = {SkyDiscover Blog},
   url          = {https://skydiscover-ai.github.io/blog-skysynth.html}
+}
+```
+
+If you use SkyOpt, please also cite:
+
+```bibtex
+@misc{agarwal2026duodiscover,
+  author        = {Shubham Agarwal and Akshat Gupta and Mike Heddes and Dilara Soylu and Rui Meng and Patrick Tser Jern Kon and Jiefeng Chen and Mert Cemri and Shu Liu and Abe Gonzalez and Akanksha Jain and Bhavana Dalvi Mishra and Linfeng Song and Vilobh Meshram and Xiangru Tang and Jinsung Yoon and Aditya Parameswaran and Ion Stoica and Vahab Mirrokni and Burak Gokturk and Parthasarathy Ranganathan and Tomas Pfister and Nanyun Peng and Chun-Liang Li},
+  title         = {DuoDiscover: Scaling Autonomous Discovery Beyond the Evaluation Bottleneck},
+  year          = {2026},
+  eprint        = {2610.17184},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2610.17184}
 }
 ```
 

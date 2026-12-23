@@ -3,12 +3,14 @@ title: "SkyDiscover"
 description: "An open-source framework from UC Berkeley that uses AI to discover better algorithms and build complete systems."
 ---
 
-SkyDiscover has two parts:
+SkyDiscover has three parts:
 
 - **Optimize**: improve an algorithm or a component of your system. You provide a way to score
   solutions, and evolutionary search finds programs that score better and better.
 - **Synthesize**: build an end-to-end system. You describe it in plain text or a formal spec, and
   coding agents build it for your workload, hardware, and requirements.
+- **SkyOpt**: speed up a system you already have. You provide the benchmark you already trust, and
+  a team of coding agents finds changes that hold up when re-measured.
 
 <img src="/img/skydiscover_overview.png" alt="Optimize evolves algorithms, prompts, and system components; Synthesize builds end-to-end specialized systems" />
 
@@ -29,6 +31,11 @@ SkyDiscover has two parts:
 - [Overview](/docs/synthesize): the two approaches and how the agents work
 - [Quick Start](/docs/synthesize/quick-start): install the skill in Claude Code, Cursor, Codex, or pi, and build your first system
 - [Examples](/docs/synthesize/examples): four systems you can build, and how to add your own
+
+## SkyOpt
+
+- [Overview](/docs/skyopt): how the agents, yardsticks, and fidelity tests work
+- [Quick Start](/docs/skyopt/quick-start): install the skill in Claude Code and run the demo task
 
 ## Community
 
