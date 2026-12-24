@@ -204,6 +204,7 @@ skydiscover = [
     "optimize/extras/external/defaults/*.yaml",
     "optimize/extras/monitor/dashboard.html",
     "skyopt/*.md",
+    "skyopt/hotswap/*.md",
     "skyopt/workflow/**/*.md",
     "skyopt/workflow/**/*.sh",
     "skyopt/workflow/**/*.json",

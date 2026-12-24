@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Swaps this workspace's edits to sglang/ and aiter/ into a persistent engine and prints candidate
+# over seed per case. It first builds the aiter modules the csrc edits reach, and says whether
+# their kernels launched. An edit no swap can reach prints ok=false with the reason; a grade
+# measures it.
+# `run` measures on the full model; `run fast` on a fast engine that serves only the model's first
+# layers, to screen ideas. HOTSWAP_STATE and HOTSWAP_STATE_FAST are the two engines' state
+# directories, HOTSWAP_WORKLOAD their workload file (skydiscover/skyopt/hotswap/README.md).
+set -euo pipefail
+case "${1:-}" in
+    "") state=$HOTSWAP_STATE ;;
+    fast) state=${HOTSWAP_STATE_FAST:?"is unset: no fast engine runs for this task"} ;;
+    *) echo "usage: yardstick/run [fast]" >&2 && exit 2 ;;
+esac
+exec python3 -m skydiscover.skyopt.hotswap.engine submit "$state" . --workload "$HOTSWAP_WORKLOAD"

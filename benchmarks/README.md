@@ -55,7 +55,7 @@ uv run skydiscover optimize benchmarks/math/circle_packing/initial_program.py \
 | [`image_gen/`](image_gen/) | Creative | 1 | AI image generation evolution |
 | [`prompt_optimization/`](prompt_optimization/) | Prompts | 1 | Evolve natural-language prompts, not code (HotPotQA) |
 | [`qnn_circuit_topology/`](qnn_circuit_topology/) | Quantum | 1 | QNN ansatz topology discovery for 2-qubit binary classification |
-| [`skyopt/`](skyopt/) | Systems | 2 | SkyOpt tasks, run with `/skyopt`: C kernels by instruction count, and model serving on InferenceX AgentX |
+| [`skyopt/`](skyopt/) | Systems | 4 | SkyOpt tasks, run with `/skyopt`: C kernels by instruction count, model serving on InferenceX AgentX, and vLLM or SGLang source edits checked on a persistent engine |
 
 Each benchmark directory has its own README with setup and run instructions.
 

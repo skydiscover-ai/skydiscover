@@ -147,7 +147,7 @@ You can also install it as a Claude Code plugin:
 /plugin install skyopt
 ```
 
-A task is a directory with an `adapter.py` that grades the code and a `prompt.txt` that states the goal. The result lands in `outputs/skyopt/<slug>_<timestamp>/` (`<slug>` is the task directory's name): `result.json` holds the verdict and the re-measured score, `best/` the reported code, and `patch.diff` its changes. The [full SkyOpt guide](skydiscover/skyopt/README.md) covers how a run works, writing a task, long runs, and the included tasks.
+A task is a directory with an `adapter.py` that grades the code and a `prompt.txt` that states the goal. The result lands in `outputs/skyopt/<slug>_<timestamp>/` (`<slug>` is the task directory's name): `result.json` holds the verdict and the re-measured score, `best/` the reported code, and `patch.diff` its changes. The [full SkyOpt guide](skydiscover/skyopt/README.md) covers how a run works, writing a task, long runs, and the included tasks. For vLLM and SGLang, [hotswap](skydiscover/skyopt/hotswap/README.md) swaps each edit into a running engine, so agents check it in seconds, and re-optimizes the serving code as traffic changes.
 
 ## 🤝 Contributing
 

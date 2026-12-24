@@ -1,0 +1,40 @@
+{
+  "corpus": "corpus.txt",
+  "prefill": [
+    {
+      "tokens": 2048,
+      "requests": 8
+    }
+  ],
+  "decode": [
+    {
+      "concurrency": 1,
+      "prompt_tokens": 512,
+      "max_tokens": 128
+    },
+    {
+      "concurrency": 32,
+      "prompt_tokens": 512,
+      "max_tokens": 128
+    }
+  ],
+  "gate": {
+    "requests": 8,
+    "prompt_tokens": 256,
+    "max_tokens": 32,
+    "min_match": 0.0,
+    "max_change": 0.04
+  },
+  "nll": {
+    "requests": 32,
+    "tokens": 512,
+    "max_change": 0.001
+  },
+  "contamination": {
+    "probes": 8,
+    "prefix_tokens": 512,
+    "probe_tokens": 64,
+    "max_tokens": 16,
+    "max_change": 0.025
+  }
+}

@@ -113,10 +113,17 @@ benchmark. A serving task adds rules of its own: [`workflow/references/serving.m
 |:---|:---|:---|
 | [`cpu-smoke/hotloop`](../../benchmarks/skyopt/cpu-smoke/hotloop/) | The instruction count of four C kernels under callgrind, with bit-identical output. It tests SkyOpt end to end; its scores mean nothing else | `cc`, `make`, `valgrind` |
 | [`inferencex-agentx`](../../benchmarks/skyopt/inferencex-agentx/README.md) | An inference engine serving one model on the AgentX benchmark of [InferenceX](https://github.com/SemiAnalysisAI/InferenceX), graded as InferenceX publishes it: an accuracy gate, then throughput per GPU. The task is a template: one model, engine, and machine go in `config/`, and the worked example serves Muse Spark with SGLang on 8x AMD MI355X | A GPU node, Docker, and the engine's published image |
+| [`vllm-pr`](../../benchmarks/skyopt/vllm-pr/README.md), [`sglang-pr`](../../benchmarks/skyopt/sglang-pr/README.md) | A model served by vLLM or SGLang, through edits to the engine's own source (and to aiter's, for SGLang), so the diff is a pull request. The grade is prefill and decode throughput over the seed's on a fresh production engine, behind NLL, greedy-decode, and KV-cache gates. Both are templates that `hotswap.newtask` copies for another model | GPUs for the model and the engine; `sglang-pr` needs AMD GPUs and an aiter checkout |
 
 The InferenceX README covers its setup, and its `scripts/launch.sh` starts the lead inside the
 engine's container. One grade there holds every GPU, so a control would take grades from the
 writers: the launcher runs without one unless you ask for it.
+
+The vLLM and SGLang tasks come with a ready-made yardstick, [hotswap](hotswap/README.md). It keeps
+one engine running and swaps each edit into it, so a writer reads an edit in seconds instead of
+waiting for a cold start. hotswap also checks whether hot swaps can be trusted on a new model,
+engine, or GPU, and re-optimizes the engine's code as the traffic changes, after Together AI's
+continual compilation.
 
 ## ⏳ Long Runs
 
@@ -210,6 +217,7 @@ The plugin does not install the Python package whose scripts grade and finalize.
 | `triggers.py` | The lead's digest: the fleet triggers `status.py` prints |
 | `superset.py`, `publish.py` | Finalize's output: the WIN, TIE, or LOSS against the control, and the published folder |
 | `install.py` | What `skydiscover init` does for `/skyopt` |
+| [`hotswap/`](hotswap/README.md) | The persistent-engine yardstick for vLLM and SGLang, with its correctness gates, `selftest`, `newtask`, continual compilation, `prcheck`, and `aiter_swap` |
 | [`../../benchmarks/skyopt/`](../../benchmarks/skyopt/) | The included tasks |
 
 A run lives in `.skydiscover/skyopt-<slug>-<timestamp>/`, or under `$SKYDISCOVER_RUNS` when set:
