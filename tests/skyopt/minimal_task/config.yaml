@@ -1,0 +1,2 @@
+prompt:
+  system_message: Make initial_program.py faster. Its output must not change.

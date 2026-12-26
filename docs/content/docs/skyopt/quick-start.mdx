@@ -1,0 +1,89 @@
+---
+title: "Quick Start"
+description: "Install the skill, run the demo task, read the result."
+---
+
+SkyOpt runs inside Claude Code, which runs the agents as background subagents.
+
+<Steps>
+<Step>
+### Install
+
+From the repository root, after [installing SkyDiscover](/docs/installation). You need Linux and
+Claude Code. The demo task also needs at least 4 CPU cores, `cc`, `make`, and `valgrind`.
+
+```bash
+uv sync --extra skyopt                   # adds SciPy for the statistics
+uv run skydiscover init --agent claude   # wires /skyopt (and /skysynth) into .claude/
+```
+
+Restart Claude Code so it picks up the `/skyopt` skill. You can also install it as a plugin:
+
+```
+/plugin marketplace add skydiscover-ai/skydiscover
+/plugin install skyopt
+```
+
+The plugin does not install the Python package whose scripts grade and finalize. Also run
+`uv pip install 'skydiscover[skyopt] @ git+https://github.com/skydiscover-ai/skydiscover'`, or
+`uv sync --extra skyopt` in a checkout.
+</Step>
+
+<Step>
+### Run the demo
+
+Inside Claude Code:
+
+```
+/skyopt benchmarks/hotloop with 2 writers and a control for 30 minutes
+```
+
+The writers and the control run many shell commands in the background, and Claude Code asks you
+to approve each one in this session unless your permission settings allow it. To run without
+prompts, start Claude Code with `--dangerously-skip-permissions` inside a container or as a
+separate user (see the
+[trust model](https://github.com/skydiscover-ai/skydiscover/blob/main/skydiscover/skyopt/README.md#-trust-model)).
+
+The demo asks the agents to make four C kernels execute fewer instructions with bit-identical
+output. It tests SkyOpt end to end; its scores mean nothing else. Setup grades the starting code
+once, which takes about two minutes. The run ends by the deadline. Writers wind down about 15
+minutes before it to leave room for the deslop pass, which trims the best change, and for finalize
+to re-grade the best states. Give it an hour for a fuller run. If the session ends early,
+`/skyopt resume` with the run directory continues it.
+</Step>
+
+<Step>
+### Read the result
+
+The result lands in `outputs/skyopt/hotloop_<timestamp>/`, named after the task directory and the
+run's start time, and finalize prints that folder as `published`. Start with the `summary` in
+`result.json`: the verdict, the reported score, the medians of the starting code and the control's
+best, and how the fleet's pick did against the control (WIN, TIE, LOSS, or n/a).
+
+| Path | What it is |
+|---|---|
+| `result.json` | The verdict, every re-measured grade, the overfit check, and any alarms |
+| `best/` | The reported code; absent on VOID |
+| `patch.diff` | Its changes against the starting code |
+| `ledger.jsonl`, `decisions.md`, `learnings.md`, `notes/` | Every grade, the lead's log, the fleet's lessons, and each writer's notes |
+</Step>
+</Steps>
+
+## Your own task
+
+A task uses the plain Python evaluator layout of `skydiscover optimize`. `evaluator.py` defines
+`evaluate(path)`, which grades the code and returns its metrics: `combined_score` is a positive,
+higher-is-better score, and `"ok": false` or a non-empty `error` fails the grade. `config.yaml`
+states the goal as `prompt.system_message`. `initial_program.<ext>` is the starting code of a
+single-file task. A task that is a whole codebase defines `seed(ws)` in `evaluator.py`, which
+copies the starting code into a workspace. Then `seed(ws)` wins: `evaluate` gets the workspace, and
+an `initial_program` file beside it is only what `skydiscover optimize` passes.
+
+A single-file task also runs under every `--search` algorithm of `skydiscover optimize`. A codebase
+task runs there only when its `evaluate` also grades one file, as the demo's does.
+The [task reference](https://github.com/skydiscover-ai/skydiscover/blob/main/skydiscover/skyopt/workflow/references/task.md)
+has a minimal evaluator and the optional parts.
+
+## Next steps
+
+- [Full guide](https://github.com/skydiscover-ai/skydiscover/blob/main/skydiscover/skyopt/README.md): long runs, the steerer, GPU machines, the trust model, and the included tasks

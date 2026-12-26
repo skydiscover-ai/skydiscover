@@ -10,7 +10,14 @@
       "version": "0.2.0",
       "description": "/skysynth: coding agents build a system specialized for your workload, checked by tests or machine-checked proofs. Includes the /skysynth skill, the agent roles, and the hook that runs the tests before anything is delivered. Also install the skydiscover Python package: uv pip install git+https://github.com/skydiscover-ai/skydiscover (or run from a source checkout).",
       "source": "./skydiscover/synthesize/workflow"
+    },
+    {
+      "name": "skyopt",
+      "displayName": "SkyOpt",
+      "version": "0.2.0",
+      "description": "/skyopt: a fleet of coding agents optimizes an existing codebase against its own trusted evaluator; each writer climbs a cheap yardstick whose fidelity is checked against real grades. Includes the /skyopt skill, its role briefs, and its guard hooks. Also install the skydiscover Python package, whose scripts grade and finalize: uv pip install 'skydiscover[skyopt] @ git+https://github.com/skydiscover-ai/skydiscover' (or run from a source checkout).",
+      "source": "./skydiscover/skyopt/workflow"
     }
   ],
-  "description": "SkyDiscover plugins for Claude Code. SkySynth builds a system specialized for your workload, hardware, and requirements, and checks it with tests or proofs."
+  "description": "SkyDiscover plugins for Claude Code. SkySynth builds a system specialized for your workload, hardware, and requirements, and checks it with tests or proofs. SkyOpt optimizes an existing system against its own trusted evaluation with a fleet of agents."
 }
