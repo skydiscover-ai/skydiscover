@@ -1,0 +1,8 @@
+# hotloop: four C kernels, scored by instruction count. The SkyOpt quickstart's demo.
+# Usage: /skyopt benchmarks/hotloop   (in Claude Code)
+language: c
+prompt:
+  system_message: |
+    Make the four C kernels in src/kernel.c execute fewer instructions without changing a single bit
+    of their output. src/kernel.c is the only file the grade uses. SPEC.md in your workspace explains
+    the score, the correctness checks, and the frozen files.

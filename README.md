@@ -19,7 +19,7 @@
 
 SkyDiscover is an open-source framework from UC Berkeley that uses AI to discover better algorithms and build complete systems.
 
-1. **Optimize**: improve an algorithm or a component of your system. You provide a way to score solutions, and evolutionary search finds programs that score better and better.
+1. **Optimize**: improve code you already have. SkyOpt's team of coding agents makes a whole system faster, and evolutionary search evolves an algorithm or a component against your scoring function.
 2. **Synthesize**: build an end-to-end system. You describe it in plain text or a formal spec, and coding agents build it specialized Just-in-Time for your workload, hardware, and requirements.
 
 SkyDiscover works with Claude Code, Codex, Cursor, and Pi, and with any OpenAI-compatible model.
@@ -30,6 +30,7 @@ SkyDiscover works with Claude Code, Codex, Cursor, and Pi, and with any OpenAI-c
 
 ## 📰 News
 
+- **[2026/12]** 🎉 We released SkyOpt, which lets a team of coding agents speed up a system you already have! [[Paper](https://arxiv.org/abs/2610.17184)]
 - **[2026/09]** 🎉 We released SkyDiscover-Synthesize (SkySynth), which lets you build trustworthy Just-in-Time systems specialized for your workload! [[Blog](https://skydiscover-ai.github.io/blog-skysynth.html)]
 - **[2026/07]** 🎉 EvoX is accepted to COLM 2026!
 - **[2026/05]** 🎉 We released two papers on synthesizing end-to-end systems that are correct by proof [[Paper](https://arxiv.org/abs/2605.23109)] or by test [[Paper](https://arxiv.org/abs/2605.24096)]!
@@ -46,19 +47,40 @@ cd skydiscover
 uv sync
 ```
 
-Optimize needs an LLM API key; Synthesize needs a coding agent (each set up in its section below).
+SkyOpt needs Claude Code on Linux, evolutionary search needs an LLM API key, and Synthesize needs a coding agent (each set up in its section below).
 
 More setup options are in the [installation guide](docs/content/docs/installation.mdx).
 
 ## 🧬 SkyDiscover-Optimize
 
-SkyDiscover-Optimize evolves programs against your scoring function. Its two search algorithms, AdaEvolve and EvoX, achieve the strongest open-source results across ~200 benchmarks, and are used across industry including Google and Uber.
+SkyDiscover-Optimize improves code you already have, with a team of coding agents or with evolutionary search.
+
+### ⚡ SkyOpt: a team of coding agents
+
+SkyOpt makes a whole system faster, such as an inference engine, a database, or a compiler. A team of coding agents works on the code in parallel, and only gains that hold up when re-measured are kept. It runs the [DuoDiscover](https://arxiv.org/abs/2610.17184) method, which in the paper beat human expert patches on SWE-fficiency-Lite (15.02x vs. 6.90x) and took first place on 121 of the 235 GPU kernels on NVIDIA's SOL-ExecBench leaderboard at submission.
+
+Install the extra and the `/skyopt` skill:
+
+```bash
+uv sync --extra skyopt
+uv run skydiscover init --agent claude
+```
+
+Restart Claude Code in the repository root, then prompt it (the demo needs `valgrind`):
+
+```
+/skyopt benchmarks/hotloop with 2 writers and a control for 30 minutes
+```
+
+Your result lands in `outputs/skyopt/<slug>_<timestamp>/`, with `result.json` giving the verdict and the re-measured score. The [full SkyOpt guide](skydiscover/skyopt/README.md) covers how it works, writing your own task, and long runs.
+
+### 🧬 Evolutionary search
+
+We also have evolutionary search, for an algorithm, a prompt, or a component scored by a function you write. Its two search algorithms, AdaEvolve and EvoX, achieve the strongest open-source results across ~200 benchmarks, and are used across industry including Google and Uber.
 
 - **Frontier-CS (172 problems)**: ~34% higher median score than OpenEvolve, GEPA, and ShinkaEvolve under the same budget
 - **Math + systems (14 tasks)**: matches or exceeds AlphaEvolve and human SOTA on 6/6 systems and 6/8 math tasks
 - **Real-world systems**: 41% lower cross-cloud transfer cost, 14% better GPU load balance for MoE serving, 29% lower KV-cache pressure
-
-### Quick start
 
 Set the API key for your model provider, then evolve a program against your scoring function:
 
@@ -143,6 +165,20 @@ If you use SkyDiscover-Synthesize, please also cite:
   month        = sep,
   howpublished = {SkyDiscover Blog},
   url          = {https://skydiscover-ai.github.io/blog-skysynth.html}
+}
+```
+
+If you use SkyOpt, please also cite:
+
+```bibtex
+@misc{agarwal2026duodiscover,
+  author        = {Shubham Agarwal and Akshat Gupta and Mike Heddes and Dilara Soylu and Rui Meng and Patrick Tser Jern Kon and Jiefeng Chen and Mert Cemri and Shu Liu and Abe Gonzalez and Akanksha Jain and Bhavana Dalvi Mishra and Linfeng Song and Vilobh Meshram and Xiangru Tang and Jinsung Yoon and Aditya Parameswaran and Ion Stoica and Vahab Mirrokni and Burak Gokturk and Parthasarathy Ranganathan and Tomas Pfister and Nanyun Peng and Chun-Liang Li},
+  title         = {DuoDiscover: Scaling Autonomous Discovery Beyond the Evaluation Bottleneck},
+  year          = {2026},
+  eprint        = {2610.17184},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2610.17184}
 }
 ```
 
