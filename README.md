@@ -57,22 +57,20 @@ SkyDiscover-Optimize improves code you already have, with a team of coding agent
 
 ### ⚡ SkyOpt: a team of coding agents
 
-SkyOpt makes a whole system faster, such as an inference engine, a database, or a compiler. A team of coding agents works on the code in parallel, and only gains that hold up when re-measured are kept. It runs the [DuoDiscover](https://arxiv.org/abs/2610.17184) method, which in the paper beat human expert patches on SWE-fficiency-Lite (15.02x vs. 6.90x) and took first place on 121 of the 235 GPU kernels on NVIDIA's SOL-ExecBench leaderboard at submission.
-
-Install the extra and the `/skyopt` skill:
+SkyOpt makes a whole system faster, such as an inference engine, a database, or a compiler. A team of coding agents works on the code in parallel, and only gains that hold up when re-measured are kept. It runs the [DuoDiscover](https://arxiv.org/abs/2610.17184) method.
 
 ```bash
 uv sync --extra skyopt
 uv run skydiscover init --agent claude
 ```
 
-Restart Claude Code in the repository root, then prompt it (the demo needs `valgrind`):
+Then open Claude Code in the repository root and try the demo (it needs `valgrind`):
 
 ```
-/skyopt benchmarks/hotloop with 2 writers and a control for 30 minutes
+/skyopt benchmarks/hotloop for 30 minutes
 ```
 
-Your result lands in `outputs/skyopt/<slug>_<timestamp>/`, with `result.json` giving the verdict and the re-measured score. The [full SkyOpt guide](skydiscover/skyopt/README.md) covers how it works, writing your own task, and long runs.
+The [SkyOpt guide](skydiscover/skyopt/README.md) covers the results, your own tasks, and long runs.
 
 ### 🧬 Evolutionary search
 

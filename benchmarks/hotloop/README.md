@@ -7,7 +7,7 @@ needs no GPU. [`SPEC.md`](SPEC.md) explains the score, the correctness checks, a
 This is the demo the [SkyOpt](../../skydiscover/skyopt/README.md) quickstart runs. In Claude Code:
 
 ```
-/skyopt benchmarks/hotloop with 2 writers and a control for 30 minutes
+/skyopt benchmarks/hotloop for 30 minutes
 ```
 
 It needs `cc`, `make`, and `valgrind`.

@@ -23,7 +23,7 @@ uv run skydiscover init --agent claude   # wires /skyopt (and /skysynth) into .c
 Restart Claude Code in the same directory, then:
 
 ```
-/skyopt benchmarks/hotloop with 2 writers and a control for 30 minutes
+/skyopt benchmarks/hotloop for 30 minutes
 ```
 
 The agents run many shell commands, and Claude Code asks you to approve each one unless your
