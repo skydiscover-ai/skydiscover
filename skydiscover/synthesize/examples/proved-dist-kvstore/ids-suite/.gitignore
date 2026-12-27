@@ -1,0 +1,15 @@
+# Coq build artifacts
+*.vo
+*.vok
+*.vos
+*.glob
+.*.aux
+.lia.cache
+CoqMakefile
+CoqMakefile.conf
+.CoqMakefile.d
+
+# Editor
+*.swp
+*~
+.DS_Store
