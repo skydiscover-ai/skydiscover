@@ -2,6 +2,8 @@
 
 Rocq specifications of the IDS suite benchmark. Chapar CC, the seventh specification in the paper, is the published Chapar specification (Lesani et al., POPL 2016) and is not included.
 
+These are hand-written benchmark specifications for verified synthesis, revised from the versions in Appendix I of the paper. The guards of each specification define the guarantee it states; a proof is only as strong as its specification. They may contain mistakes; please report any issue.
+
 ```
 KVStore.v          Framework: semantics, trace inclusion, AlgDef interface
 RYW/I_RYW_star.v   Read Your Writes

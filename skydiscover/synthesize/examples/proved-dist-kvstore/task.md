@@ -6,8 +6,9 @@ checked_by: proof
 
 Read-Your-Writes (RYW) is the guarantee that a client always sees its own writes.
 `evaluator/I_RYW_star.v` is the abstract reference spec (`Module I_RYW_star <: AlgDef`): it tracks
-every put a client has done as a set, and its read guard requires only that the reading replica
-has not missed any of that client's own past puts (set inclusion).
+every put a client has done as a set, and its read guard requires that the reading replica has
+applied every one of that client's past puts on the key, and that a stored value of the client's
+own is not older than those puts (set inclusion).
 
 1. Implement RYW as a concrete, efficient `AlgDef`.
 2. Prove, in Coq, that your implementation refines `I_RYW_star`: its observable behaviour is
