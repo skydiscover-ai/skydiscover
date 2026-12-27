@@ -1,0 +1,18 @@
+-Q . KVS
+-Q RYW KVS
+-Q MW KVS
+-Q MR KVS
+-Q CC KVS
+-Q LCC KVS
+-Q tests KVS
+
+KVStore.v
+RYW/I_RYW_star.v
+MW/I_MW_star.v
+MR/I_MR_star.v
+CC/I_CC_star.v
+LCC/I_LCC_star.v
+tests/Test_RYW_star.v
+tests/Test_MR_star.v
+tests/Test_CC_star.v
+tests/Test_LCC_star.v

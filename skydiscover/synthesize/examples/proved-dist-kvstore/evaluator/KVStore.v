@@ -1,29 +1,23 @@
-(* KVStore.v: Distributed Key-Value Store Framework
-   Based on Mohsen Lesani's Doc.tex
-   (KeyValueStoreSpecs/Doc.tex at commit 048ae79, pulled 2026-04-26).
+(* KVStore.v — Distributed Key-Value Store Framework
 
-   Encodes:
-   - Figure 1: Client Programs (syntax). Note: our `Stmt` does not bind a read
+   Encodes the framework of Appendix I of the paper:
+   - Client programs (Fig. 10). Note: our `Stmt` does not bind a read
      variable `x`; sufficient for RYW/MR/MW/CC specs which are agnostic to
      client-program internals.
-   - Figure 2: Implementation Interface (AlgDef module type), with the
+   - Implementation interface (Fig. 11, AlgDef module type), with the
      id-aware initialisation: `cInit : C -> CState`, `rInit : R -> V -> RState`.
-   - Figure 3: World State (clients, replicas, network), with id-aware
+   - World state (Fig. 12: clients, replicas, network), with id-aware
      initial world: [c |-> <cInit(c), a(c)>] / [r |-> rInit(r, v0)].
-   - Figure 4: Operational Semantics (step relation), with the
+   - Operational semantics (Fig. 13, step relation), with the
      `c <> c0` premise on Get-Req and Put-Req (c0 is a designated client
      used to stamp the default cell; it does not take operational steps).
-   - Trace Inclusion (Doc.tex L481-489 in 048ae79):
+   - Trace inclusion (Definition 1):
      I2 trace-includes I1 iff every reachable trace of I2 has a corresponding
      trace of I1 with the same external history `ext(h)`.
-   - Convergence (Doc.tex L491-502 in 048ae79):
+   - Convergence (Definition 2):
      from a quiescent state (network empty), get at any replica yields the
      same value.
    - Refinement: simulation-based (implies trace inclusion).
-
-   Today's pushes (2026-04-26 PT) added new model figures only (I_Rel, I_RYW*,
-   I_MR*, I_MR, I_MW*, I_MW, refinement-hierarchy diagram); framework
-   definitions in Doc.tex L1-510 are unchanged from 6a90029.
 *)
 
 From Coq Require Import List Bool Arith PeanoNat Lia.
@@ -41,6 +35,8 @@ Definition UniqueId := nat.
 
 (* ===== Figure 1: Client Programs ===== *)
 
+(* Assumption: identifiers are unique within a program (Fig. 10). The
+   framework does not check this. *)
 Inductive Stmt : Type :=
   | SPut : UniqueId -> Key -> Val -> Stmt -> Stmt
   | SGet : UniqueId -> Key -> Stmt -> Stmt
@@ -55,16 +51,16 @@ Module Type AlgDef.
 
   Parameter CState : Type.
   Parameter RState : Type.
-  (* Doc.tex Fig 2 line 126: cInit : C -> CState (client-id-aware). *)
+  (* cInit : C -> CState (client-id-aware). *)
   Parameter cInit : ClientId -> CState.
-  (* Doc.tex Fig 2 line 136: rInit : R -> V -> RState (replica-id-aware). *)
+  (* rInit : R -> V -> RState (replica-id-aware). *)
   Parameter rInit : ReplicaId -> Val -> RState.
 
   Parameter GetReqPayload : Type.
   Parameter GetResPayload : Type.
   Parameter PutReqPayload : Type.
 
-  (* Decidable equality on payloads, needed for message removal *)
+  (* Decidable equality on payloads — needed for message removal *)
   Parameter GetReqPayload_eq_dec : forall (x y : GetReqPayload), {x = y} + {x <> y}.
   Parameter GetResPayload_eq_dec : forall (x y : GetResPayload), {x = y} + {x <> y}.
   Parameter PutReqPayload_eq_dec : forall (x y : PutReqPayload), {x = y} + {x <> y}.
@@ -92,7 +88,7 @@ Axiom allReplicas_NoDup : NoDup allReplicas.
 Parameter allClients : list ClientId.
 Axiom allClients_NoDup : NoDup allClients.
 
-(* Doc.tex Fig 3 / Fig 4: c0 is a designated client used only to stamp the
+(* c0 is a designated client used only to stamp the
    default cell of every replica (timestamp 0). The operational rules forbid
    c0 from issuing Get-Req or Put-Req (see StepGetReq, StepPutReq below), so
    c0 never takes a step in any reachable trace; it exists only as the
@@ -201,10 +197,10 @@ Module World (Alg : AlgDef).
   (* Coq-internal placeholder for partial-map lookup when the queried client
      is not in `allClients`. In valid traces every active `c` is in
      `allClients`, so this default is never the actual returned state.
-     Doc.tex does not specify a lookup default. *)
+     The paper does not specify a lookup default. *)
   Definition defaultClientState : ClientState := mkClientState (cInit c0) SSkip.
 
-  (* Initial world. Doc.tex Fig 3 line 329:
+  (* Initial world (Fig. 12):
      W0(a) = < [c |-> <cInit(c), a(c)>]_{c in C},
               [r |-> rInit(r, v0)]_{r in R},
               empty network >. *)
@@ -228,7 +224,7 @@ Module World (Alg : AlgDef).
   Inductive step : WorldState -> Label -> WorldState -> Prop :=
 
     (* Get-Req: client c issues get request, sends to all replicas.
-       Doc.tex Fig 4 line 359: premise `c <> c0` (c0 does not take steps). *)
+       Fig. 13: premise `c <> c0` (c0 does not take steps). *)
     | StepGetReq : forall w c i k p sigma' s,
         c <> c0 ->
         cs_prog (lookup_client (w_clients w) c defaultClientState) = SGet i k s ->
@@ -267,7 +263,7 @@ Module World (Alg : AlgDef).
             (remove_message (w_network w) (MGetRes r c i k v p)))
 
     (* Put-Req: client c issues put, sends to all replicas.
-       Doc.tex Fig 4 line 423: premise `c <> c0` (c0 does not take steps). *)
+       Fig. 13: premise `c <> c0` (c0 does not take steps). *)
     | StepPutReq : forall w c i k v p sigma' s,
         c <> c0 ->
         cs_prog (lookup_client (w_clients w) c defaultClientState) = SPut i k v s ->
@@ -310,12 +306,12 @@ Module World (Alg : AlgDef).
       h = h1 ++ l1 :: h2 ++ l2 :: h3.
 
   (* ===== Observable projection using shared ObsEvent =====
-     This is our encoding of Doc.tex's external history `ext(h)`
-     (Doc.tex Fig 3 line 307). `ext` keeps client-side put-request and
+     This is our encoding of the external history `ext(h)`
+     (Fig. 12). `ext` keeps client-side put-request and
      get-response events; everything else (replica-side labels and the
      intermediate get-request label) is dropped.
      Note: our `ObsPut c i k v` carries the unique id `i` from the source
-     statement `SPut i k v s`. This is stricter than Doc.tex's `c |> put k v`
+     statement `SPut i k v s`. This is stricter than the paper's `c |> put k v`
      (which omits `i`); but `i` is determined by the program, identical in
      impl and spec runs of the same program, so the equality `obs_proj h1 =
      obs_proj h2` is sound w.r.t. trace inclusion. *)
@@ -345,7 +341,7 @@ Module World (Alg : AlgDef).
     - destruct (proj_label l); rewrite IH; reflexivity.
   Qed.
 
-  (* ===== Convergence (Doc.tex line 487) =====
+  (* ===== Convergence (Definition 2) =====
      An implementation is convergent if, from any reachable quiescent state
      (network empty), a successful get at any replica yields the same value
      as a successful get at any other replica:
@@ -411,11 +407,11 @@ Module TraceInclusion (I S : AlgDef) (Ref : Refinement I S).
   Qed.
 
   (* Full trace inclusion: related states AND matching observable histories.
-     This is stronger than Doc.tex's Trace Inclusion (line 477), Doc.tex only
+     This is stronger than the paper's Trace Inclusion (Definition 1), which only
      requires the existence of a spec history with matching `ext`. We prove
      additionally that the impl-world is R-related to the resulting spec-world,
      because the proof carries R through anyway via `step_sim`. The literal
-     Doc.tex version follows as the corollary `trace_inclusion_doc` below. *)
+     version follows as the corollary `trace_inclusion_doc` below. *)
   Theorem trace_inclusion :
     forall a v0 h wi,
       WI.step_star (WI.initWorld a v0) h wi ->
@@ -441,7 +437,7 @@ Module TraceInclusion (I S : AlgDef) (Ref : Refinement I S).
           reflexivity.
   Qed.
 
-  (* Doc.tex Trace Inclusion (line 477), literal form:
+  (* Trace Inclusion (Definition 1), literal form:
      I_2 ⊑ I_1 iff every reachable impl trace has a corresponding spec trace
      with equal external history. We obtain this by dropping the `Ref.R wi ws`
      conjunct from the stronger `trace_inclusion` theorem. *)
