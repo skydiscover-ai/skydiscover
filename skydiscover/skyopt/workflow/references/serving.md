@@ -66,7 +66,9 @@ one rank delayed. This catches cross-rank races in sharded kernels that other te
 
 ## Running points safely
 
-These rules are for points of a benchmark client run outside a grade.
+These rules are for points of a benchmark client run outside a grade. A task's own persistent
+engines, as in the hotswap tasks `benchmarks/serving/vllm-pr` and `benchmarks/serving/sglang-pr`,
+run on GPUs outside the run's devices. They are not points and follow the task's README.
 
 - Run every point outside a grade through `lease` on all the devices it uses, so it never overlaps
   a grade or another point. Start each point from one place only.

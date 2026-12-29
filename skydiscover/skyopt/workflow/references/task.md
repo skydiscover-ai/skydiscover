@@ -131,7 +131,7 @@ A CONFIG key this table does not list draws a warning: nothing reads it.
 | Part | Read by | Meaning |
 |---|---|---|
 | `CONFIG["timeout"]` | every grade | seconds one grade may take (default: `config.yaml`'s `evaluator.timeout`, else 600) |
-| `CONFIG["yardstick_timeout"]` | grade.py, fidelity.py | seconds one yardstick reading may take (default 180); raise it when readings queue for a shared engine |
+| `CONFIG["yardstick_timeout"]` | grade.py, fidelity.py | seconds one yardstick reading may take (default 180); raise it when readings queue for a shared engine, as the hotswap tasks do |
 | `CONFIG["noise_threshold"]` | start.py, grade.py, fidelity.py, status.py, finalize.py | the metric's relative noise, measured before the run; the default is 1%; for an exact grader, how far a no-op edit moves the score; the crown ignores smaller gains, and `start.py` grades no replicate when it is set |
 | `CONFIG["reverify_n"]` | finalize.py | grades of the pick and of the control's best (default 3, never fewer) |
 | `CONFIG["reverify_topk"]` | finalize.py | top fleet states it considers for the pick; with a control, its near-tie scan re-grades the close ones (default 1) |
@@ -139,7 +139,7 @@ A CONFIG key this table does not list draws a warning: nothing reads it.
 | `CONFIG["fidelity"]` | fidelity.py | the keys below |
 | `CONFIG["diffs"]` | finalize.py | `{file: directory}`: beside `patch.diff`, publish each directory's changes as `file`, with paths relative to it, for example one pull request per repository the state holds |
 | a `profiling/` folder | the lead | profiling notes the lead hands each writer |
-| a `yardstick/` that `seed(ws)` writes | writers | a ready-made yardstick writers validate and start from; fidelity still checks it |
+| a `yardstick/` that `seed(ws)` writes | writers | a ready-made yardstick writers validate and start from; fidelity still checks it (example: `benchmarks/serving/vllm-pr`) |
 | `pregate(path)` | every grade | a cheap check before `evaluate`: `{"ok": false, "detail": ...}` fails the grade at once; it cannot share `evaluate`'s build, so give it one only when its own build is cheap |
 | `evaluate(path, fresh=True)` | finalize.py | redraws random inputs and reports `detail.input_seed` or `detail.input_sig`; without it, finalize grades the inputs the fleet saw |
 | `evaluate(path, gpus=...)` | every grade | the accelerator ids the grade is pinned to, several when one grade needs several devices (SKILL.md, Step 2); absent on CPU core sets and for `start.py`'s baseline, which sees every device; `pregate` gets them too |

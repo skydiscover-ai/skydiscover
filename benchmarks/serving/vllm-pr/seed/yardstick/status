@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Prints one line per persistent engine, full and fast: the submit it runs and for how long, how
+# many wait, how long a submit holds it (median and p90 of the last 20), submits in the last hour,
+# and about how long a submit sent now would wait (engine.py status --brief).
+set -euo pipefail
+brief() { python3 -m skydiscover.skyopt.hotswap.engine status "$1" --brief; }
+echo "full: $(brief "$HOTSWAP_STATE")"
+if [[ -n "${HOTSWAP_STATE_FAST:-}" ]]; then
+    echo "fast: $(brief "$HOTSWAP_STATE_FAST")"
+else
+    echo "fast: no fast engine runs for this task"
+fi
