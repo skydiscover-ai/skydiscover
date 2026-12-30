@@ -72,6 +72,8 @@ Then open Claude Code in the repository root and try the demo (it needs `valgrin
 
 The [SkyOpt guide](skydiscover/skyopt/README.md) covers the results, your own tasks, and long runs.
 
+For vLLM and SGLang, the experimental [hotswap](skydiscover/skyopt/hotswap/README.md) swaps each edit into a running engine, so agents check it in seconds.
+
 ### 🧬 Evolutionary search
 
 We also have evolutionary search, for an algorithm, a prompt, or a component scored by a function you write. Its two search algorithms, AdaEvolve and EvoX, achieve the strongest open-source results across ~200 benchmarks, and are used across industry including Google and Uber.
