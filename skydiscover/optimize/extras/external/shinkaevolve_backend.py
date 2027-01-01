@@ -185,14 +185,15 @@ async def run(
 
     # ShinkaEvolve runs the evaluator as a CLI subprocess:
     #   python evaluate.py --program_path X --results_dir Y
-    # and expects results written to results_dir/metrics.json.
+    # and expects metrics.json as well as a separate correct.json verdict.
+    # Without the verdict, ShinkaEvolve treats a scored program as incorrect.
     # SkyDiscover evaluators are just a function: evaluate(path) -> dict.
     # Bridge the gap by appending a CLI wrapper.
     if "__main__" not in eval_str:
         eval_str += """
 
 if __name__ == "__main__":
-    import argparse, json, os
+    import argparse, json, math, os
     parser = argparse.ArgumentParser()
     parser.add_argument("--program_path", required=True)
     parser.add_argument("--results_dir", required=True)
@@ -201,6 +202,28 @@ if __name__ == "__main__":
     result = evaluate(args.program_path)
     with open(os.path.join(args.results_dir, "metrics.json"), "w") as f:
         json.dump(result, f)
+
+    def finite_number(value):
+        # ShinkaEvolve stores scores as floats; huge integers cannot be represented.
+        try:
+            return isinstance(value, (int, float)) and math.isfinite(value)
+        except OverflowError:
+            return False
+
+    score = result.get("combined_score")
+    validity = result.get("validity")
+    judge_result = result.get("judge_result")
+    error = result.get("error")
+    if not error:
+        if isinstance(score, bool) or not finite_number(score):
+            error = "Missing or non-finite numeric combined_score"
+        elif validity is not None and (not finite_number(validity) or validity <= 0):
+            error = "Invalid validity metric"
+        elif judge_result is not None and judge_result != "ACCEPTED":
+            error = f"Evaluation judge result: {judge_result}"
+
+    with open(os.path.join(args.results_dir, "correct.json"), "w") as f:
+        json.dump({"correct": not error, "error": str(error) if error else None}, f)
 """
 
     runner = AsyncEvolutionRunner(
