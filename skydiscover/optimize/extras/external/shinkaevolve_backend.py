@@ -21,10 +21,10 @@ logger = logging.getLogger(__name__)
 
 
 def _map_config(config: Config, iterations: Optional[int], evaluator_path: str, output_dir: str):
-    """Convert SkyDiscover Config to ShinkaEvolve's three config objects."""
+    """Convert SkyDiscover Config to ShinkaEvolve config objects and runner kwargs."""
     from dataclasses import fields as dc_fields
 
-    from shinka.core.runner import EvolutionConfig
+    from shinka.core import EvolutionConfig
     from shinka.database import DatabaseConfig as ShinkaDBC
     from shinka.launch import LocalJobConfig
 
@@ -36,7 +36,7 @@ def _map_config(config: Config, iterations: Optional[int], evaluator_path: str, 
         dbc = ext.get("db_config", ShinkaDBC())
         if iterations is not None:
             evo.num_generations = iterations
-        return evo, job, dbc
+        return evo, job, dbc, {}
 
     # Load tuned backend defaults
     from skydiscover.optimize.extras.external.defaults import load_defaults
@@ -63,13 +63,11 @@ def _map_config(config: Config, iterations: Optional[int], evaluator_path: str, 
         if key in valid_evo_fields and key not in evo_kwargs:
             evo_kwargs[key] = value
 
-    # Cap parallelism to iteration count to avoid over-submission when
-    # target generations is small (ShinkaEvolve auto-scales proposal jobs
-    # from max_parallel_jobs; too many slots for few generations causes
-    # directory collisions and stuck detection).
-    iters = evo_kwargs["num_generations"]
-    if "max_parallel_jobs" in evo_kwargs and iters < evo_kwargs["max_parallel_jobs"]:
-        evo_kwargs["max_parallel_jobs"] = max(1, iters)
+    # The released runner takes the evaluation limit as a constructor argument,
+    # not an EvolutionConfig field. Keep the tuned limit and cap small runs.
+    max_evaluation_jobs = max(
+        1, min(evo_kwargs["num_generations"], evo_defaults.get("max_parallel_jobs", 4))
+    )
 
     # Meta model follows the main model
     if config.llm.models and evo_defaults.get("meta_rec_interval"):
@@ -99,7 +97,7 @@ def _map_config(config: Config, iterations: Optional[int], evaluator_path: str, 
     dbc_kwargs = {k: v for k, v in db_defaults.items() if k in valid_db_fields}
     dbc = ShinkaDBC(**dbc_kwargs)
 
-    return evo, job, dbc
+    return evo, job, dbc, {"max_evaluation_jobs": max_evaluation_jobs}
 
 
 # ------------------------------------------------------------------
@@ -159,14 +157,14 @@ async def run(
     feedback_reader=None,
 ) -> DiscoveryResult:
     """Run evolution using the ShinkaEvolve package."""
-    from shinka.core import AsyncEvolutionRunner
+    from shinka.core import ShinkaEvolveRunner
 
     from skydiscover.optimize.api import DiscoveryResult
     from skydiscover.optimize.config import bridge_provider_env
 
     bridge_provider_env(config_obj)
 
-    evo_config, job_config, db_config = _map_config(
+    evo_config, job_config, db_config, runner_kwargs = _map_config(
         config_obj,
         iterations,
         evaluator_path,
@@ -226,12 +224,13 @@ if __name__ == "__main__":
         json.dump({"correct": not error, "error": str(error) if error else None}, f)
 """
 
-    runner = AsyncEvolutionRunner(
+    runner = ShinkaEvolveRunner(
         evo_config=evo_config,
         job_config=job_config,
         db_config=db_config,
         init_program_str=init_str,
         evaluate_str=eval_str,
+        **runner_kwargs,
     )
 
     # Monitor polling task + Human feedback injection
@@ -283,7 +282,7 @@ if __name__ == "__main__":
 
         poll_task = asyncio.create_task(_poll_programs())
 
-    await runner.run()
+    await runner.run_async()
 
     if poll_task:
         poll_task.cancel()
