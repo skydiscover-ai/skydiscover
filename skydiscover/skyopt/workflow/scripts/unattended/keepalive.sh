@@ -52,7 +52,10 @@ guarded(){
       p="${p//\$\{CLAUDE_PROJECT_DIR\}/$PWD}"
       p="${p//\$CLAUDE_PROJECT_DIR/$PWD}"
       [ -f "$p" ] && return 0
-    done < <(grep -ohsE '[^" ]*/hooks/trusted_guard\.py' "$f")
+    done < <(  # the path as a quoted string, which may hold spaces, or as a bare word
+      grep -ohsE '[^"]*/hooks/trusted_guard\.py' "$f"
+      grep -ohsE '[^" ]*/hooks/trusted_guard\.py' "$f"
+    )
   done
   return 1
 }

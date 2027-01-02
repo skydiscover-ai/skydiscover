@@ -311,6 +311,16 @@ def test_keepalive_never_launches_an_unguarded_session(tmp_path, kit):
     assert calls.read_text().count("/skyopt resume") == 1
 
 
+def test_keepalive_finds_a_guard_whose_path_has_a_space(tmp_path, kit):
+    guard = tmp_path / "my kit" / "hooks" / "trusted_guard.py"
+    guard.parent.mkdir(parents=True)
+    guard.touch()
+    run, keepalive, _ = fake_claude(tmp_path, kit, {"deadline": time.time() + 600})
+    wire(tmp_path, guard)
+    finish(run)  # the run is over, so only the guard check can fail
+    assert keepalive().returncode == 0
+
+
 def test_keepalive_detaches_and_finalizes_past_the_deadline_without_a_model(tmp_path, kit):
     py = tmp_path / "python"  # the interpreter start.py ran under
     meta = {"deadline": time.time() - 60, "python": str(py)}
