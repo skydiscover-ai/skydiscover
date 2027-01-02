@@ -9,7 +9,7 @@ import sys
 import threading
 import time
 
-TAG = sys.stdin.readline().strip()  # on stdin, never in argv or the env a graded process can read
+TAG = sys.stdin.readline().strip()  # on stdin, so processes the grade starts never see it
 REASON_CAP = 2000  # characters of an unencodable detail kept as its reason
 evaluator, target, gpus, fresh = sys.argv[1:5]
 

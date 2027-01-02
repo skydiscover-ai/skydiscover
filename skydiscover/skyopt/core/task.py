@@ -203,7 +203,7 @@ def _result(out, tag: bytes, rc: int | None, t0: float) -> dict:
     for ln in out:
         if ln.startswith(tag):
             line = ln
-            break  # the first: graded code can learn the tag only from that line
+            break  # the first: a process the grade starts can learn the tag only from that line
     if line:
         with contextlib.suppress(ValueError):
             return _normalize(json.loads(line[len(tag) :]), t0)
