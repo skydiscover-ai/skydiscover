@@ -1,6 +1,8 @@
 # Frontier-CS Benchmark
 
-Evolves C++ solutions for [Frontier-CS](https://github.com/facebookresearch/Frontier-CS) algorithmic optimization problems using SkyDiscover.
+Evolves C++ solutions for [Frontier-CS](https://github.com/FrontierCS/Frontier-CS) algorithmic optimization problems using SkyDiscover.
+
+It covers the Frontier-CS 1.0 algorithmic track and was last checked against Frontier-CS commit `61bfa6d` (November 2026). Frontier-CS 2.0 tasks, which need a judge service next to the task container, and [FrontierCS 2](https://github.com/FrontierCS/FrontierCS-2), which runs on its own harness, are not supported yet.
 
 ## Setup
 
@@ -29,8 +31,9 @@ Supported algorithms: `adaevolve`, `evox`, `openevolve`, `gepa`, `shinkaevolve`
 Single problem:
 ```bash
 cd benchmarks/frontier-cs-eval
-FRONTIER_CS_PROBLEM=0 uv run skydiscover optimize initial_program.cpp evaluator.py \
-  -c config.yaml -s [search_algorithm] -i 50
+export FRONTIER_CS_PROBLEM=0
+uv run skydiscover optimize initial_program.cpp evaluator.py \
+  -c "$(uv run python problem_config.py)" -s [search_algorithm] -i 50
 ```
 
 All problems in parallel:
@@ -58,6 +61,7 @@ uv run python analyze_results.py   # generate plots and statistics
 | `initial_program.cpp` | Seed C++ program |
 | `evaluator.py` | Evaluates C++ solutions via Frontier-CS docker judge |
 | `config.yaml` | Config with system prompt template |
+| `problem_config.py` | Writes `config.yaml` with one problem's statement and limits in the prompt |
 | `run_all_frontiercs.py` | Parallelizes evolution across all problems |
 | `run_best_programs_frontiercs.py` | Re-evaluates best programs after evolution |
 | `combine_results.py` | Combines training/testing scores into CSV |

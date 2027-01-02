@@ -1,5 +1,6 @@
 # Frontier-CS Benchmark
-# Usage: uv run skydiscover optimize initial_program.cpp evaluator.py -c config.yaml -s <strategy> -i 50
+# Usage: uv run skydiscover optimize initial_program.cpp evaluator.py -c "$(uv run python problem_config.py)" -s <strategy> -i 50
+# (problem_config.py fills {problem_statement} and {problem_constraints} for $FRONTIER_CS_PROBLEM)
 
 max_iterations: 100
 checkpoint_interval: 10
