@@ -1,0 +1,76 @@
+--- a/triage_kernel_helpers.py
++++ b/triage_kernel_helpers.py
+@@ -76,6 +76,11 @@
+             "mma",
+             "bmm",
+             "nvjet",
++            # ROCm: hipBLASLt / Tensile solutions, skinny GEMMs, rocBLAS
++            "cijk_",
++            "wvsplitk",
++            "hipblaslt",
++            "rocblas",
+         ),
+     ),
+     (
+@@ -94,7 +99,7 @@
+     ("quantize", ("quant", "fp8", "mxfp", "nvfp4", "dequant", "cvt")),
+     (
+         "reduce_topk",
+-        ("topk", "reduce", "argmax", "argtopk", "sampling", "multinomial"),
++        ("topk", "reduce", "argmax", "argtopk", "sampling", "multinomial", "sample_kernel"),
+     ),
+     (
+         "sampling_io",
+@@ -138,6 +143,11 @@
+     "cross_device_reduce",
+     "deepep",
+     "mooncake",
++    # ROCm: RCCL, quick all-reduce, MSCCL++
++    "rccl",
++    "quick_all_reduce",
++    "quickreduce",
++    "mscclpp",
+ )
+ 
+ COMMUNICATION_WEAK_KEYWORDS = (
+@@ -168,6 +178,11 @@
+     "mma",
+     "bmm",
+     "nvjet",
++    "cijk_",
++    "wvsplitk",
++    "hipblaslt",
++    "rocblas",
++    "mfma",
+     "fmha",
+     "attention",
+     "flash_attn",
+--- a/triage_overlap_helpers.py
++++ b/triage_overlap_helpers.py
+@@ -40,6 +40,10 @@
+     "alltoall",
+     "allreduce_fusion",
+     "mooncake",
++    "rccl",
++    "quick_all_reduce",
++    "quickreduce",
++    "mscclpp",
+ )
+ 
+ COMMUNICATION_WEAK_KEYWORDS = (
+@@ -104,6 +108,15 @@
+     "conv",
+     "bmm",
+     "mm_kernel",
++    # ROCm GEMM, CK, AITER MoE and MFMA kernels (not bare "aiter": its norms are elementwise)
++    "cijk_",
++    "wvsplitk",
++    "hipblaslt",
++    "rocblas",
++    "ck_tile",
++    "fmoe",
++    "mfma",
++    "mla",
+ )
+ 
+ LOW_SIGNAL_FUNCTION_TOKENS = (

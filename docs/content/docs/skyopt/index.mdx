@@ -1,0 +1,50 @@
+---
+title: "Overview"
+description: "A team of coding agents makes a system you already have faster."
+---
+
+SkyOpt makes a system you already have faster: a GPU kernel, an inference engine, a database, or a
+compiler. Where [Optimize](/docs/optimize) evolves a program
+against a scoring function you write, SkyOpt has a team of coding agents work on the whole codebase
+in parallel.
+
+One true evaluation of a real system can take minutes or hours, so SkyOpt runs the
+[DuoDiscover](https://arxiv.org/abs/2610.17184) method. Each agent picks a target, builds a cheap
+yardstick for it, and climbs the yardstick instead of the slow benchmark. A fidelity test checks
+every yardstick against real grades, and only gains that hold up when re-measured are reported.
+
+## How it works
+
+1. **Set up**. The Claude Code session you prompt becomes the lead. It creates a run directory and
+   grades the starting code.
+2. **Fleet loop**. Writers each pick their own target and a yardstick, climb it, and send milestones to a
+   real grade. A control works on the task alone, and its best state sets the floor the fleet must
+   beat. The lead reads a digest every few minutes, then spawns, briefs, and retires writers, and
+   hands confirmed wins between them.
+3. **Finalize**. At the end of the run, `finalize.py` re-grades the fleet's pick, the control's
+   best, and the starting code. The verdict is OK when the pick beats the floor beyond the 95%
+   confidence intervals and by more than the task's noise, FLOOR when it does not (the floor is
+   reported instead), and VOID when no floor could be graded.
+
+Only scripts record scores. Each grade runs on a frozen copy of the code in a separate process, and
+the reported number is always finalize's, never a yardstick reading.
+
+## Results
+
+The DuoDiscover paper reports these results for its implementation:
+
+- **SWE-fficiency-Lite (100 tasks)**: a 15.02x geometric-mean speedup, against 6.90x for the human
+  expert patches
+- **SOL-ExecBench (235 GPU kernels)**: first place on 121 kernels and the top three on 212 on
+  NVIDIA's leaderboard at submission
+- **vLLM and SQLite**: 1.92x and 1.38x over the base code of these heavily optimized engines,
+  against 1.07x and 1.12x for Claude Code
+
+## Guides
+
+- [Quick Start](/docs/skyopt/quick-start): install the skill, run the demo task, read the result
+- [Full guide](https://github.com/skydiscover-ai/skydiscover/blob/main/skydiscover/skyopt/README.md): how a run works, writing a task, long runs, and the included tasks
+
+## Read more
+
+- [DuoDiscover: Scaling Autonomous Discovery Beyond the Evaluation Bottleneck](https://arxiv.org/abs/2610.17184)
