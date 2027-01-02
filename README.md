@@ -31,6 +31,7 @@ SkyDiscover works with Claude Code, Codex, Cursor, and Pi, and with any OpenAI-c
 ## 📰 News
 
 - **[2026/12]** 🎉 We released SkyOpt, which lets a team of coding agents speed up a system you already have! [[Paper](https://arxiv.org/abs/2610.17184)]
+- **[2026/12]** 🎉 Inductive Deductive Synthesis (IDS), our paper on synthesizing systems that are correct by proof, was presented as an oral at NeurIPS 2026! [[Paper](https://arxiv.org/abs/2605.23109)]
 - **[2026/09]** 🎉 We released SkyDiscover-Synthesize (SkySynth), which lets you build trustworthy Just-in-Time systems specialized for your workload! [[Blog](https://skydiscover-ai.github.io/blog-skysynth.html)]
 - **[2026/07]** 🎉 EvoX is accepted to COLM 2026!
 - **[2026/05]** 🎉 We released two papers on synthesizing end-to-end systems that are correct by proof [[Paper](https://arxiv.org/abs/2605.23109)] or by test [[Paper](https://arxiv.org/abs/2605.24096)]!
@@ -221,7 +222,7 @@ If you use **formal-proof-driven synthesis** (Inductive Deductive Synthesis):
 ```bibtex
 @misc{agarwal2026ids,
   author        = {Shubham Agarwal and Alexander Krentsel and Shu Liu and Mert Cemri and Audrey Cheng and Rui Meng and Tomas Pfister and Chun-Liang Li and Sylvia Ratnasamy and Aditya Parameswaran and Matei Zaharia and Ion Stoica and Mohsen Lesani},
-  title         = {Inductive Deductive Synthesis: Enabling AI to Generate Formally Verified Systems},
+  title         = {Inductive Deductive Synthesis: Co-Evolving Code-and-Proof Generation},
   year          = {2026},
   eprint        = {2605.23109},
   archivePrefix = {arXiv},

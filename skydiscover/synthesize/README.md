@@ -174,7 +174,7 @@ If you use **formal-proof-driven synthesis** (Inductive Deductive Synthesis):
 ```bibtex
 @misc{agarwal2026ids,
   author        = {Shubham Agarwal and Alexander Krentsel and Shu Liu and Mert Cemri and Audrey Cheng and Rui Meng and Tomas Pfister and Chun-Liang Li and Sylvia Ratnasamy and Aditya Parameswaran and Matei Zaharia and Ion Stoica and Mohsen Lesani},
-  title         = {Inductive Deductive Synthesis: Enabling AI to Generate Formally Verified Systems},
+  title         = {Inductive Deductive Synthesis: Co-Evolving Code-and-Proof Generation},
   year          = {2026},
   eprint        = {2605.23109},
   archivePrefix = {arXiv},
