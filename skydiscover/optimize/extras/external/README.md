@@ -6,7 +6,7 @@ SkyDiscover wraps third-party evolution engines so you can swap algorithms with 
 |---------|---------|----------|
 | **OpenEvolve** | `openevolve` | Island-model genetic programming with diff-based generation and feature-based diversity |
 | **GEPA** | `gepa[full]` | Reflection-guided evolutionary optimization via `optimize_anything` API |
-| **ShinkaEvolve** | `shinka` | Multi-patch evolution with UCB1 dynamic LLM selection and code-embedding deduplication |
+| **ShinkaEvolve** | `shinka-evolve` | Multi-patch evolution with UCB1 dynamic LLM selection and code-embedding deduplication |
 | **AlphaEvolve** | `alpha-evolve` | Google's hosted evolution service (Discovery Engine), candidates generated in the cloud and evaluated locally |
 
 ## OpenEvolve

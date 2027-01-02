@@ -20,7 +20,7 @@ KNOWN_EXTERNAL = {"openevolve", "shinkaevolve", "gepa", "alphaevolve"}
 
 # search_type -> actual pip package name (when they differ)
 _PACKAGE_NAMES = {
-    "shinkaevolve": "shinka",
+    "shinkaevolve": "shinka-evolve",
     "gepa": "gepa[full]",
     "alphaevolve": "alpha-evolve",
 }

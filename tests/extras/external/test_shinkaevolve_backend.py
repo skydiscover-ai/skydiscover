@@ -3,14 +3,15 @@
 import json
 import subprocess
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
-from typing import Any
+from typing import Any, Optional
 
 import pytest
 
 from skydiscover.optimize.config import Config
-from skydiscover.optimize.extras.external import shinkaevolve_backend
+from skydiscover.optimize.extras.external import get_package_name, shinkaevolve_backend
 
 
 async def _run_evaluator(
@@ -25,11 +26,12 @@ async def _run_evaluator(
     class LocalRunner:
         """Run the exact evaluator string passed to the external runner."""
 
-        def __init__(self, evaluate_str: str, **kwargs: Any):
+        def __init__(self, evaluate_str: str, max_evaluation_jobs: int, **kwargs: Any):
+            assert max_evaluation_jobs == 1
             self.evaluate_str = evaluate_str
             self.db = SimpleNamespace(get_best_program=lambda: None, get_all_programs=lambda: [])
 
-        async def run(self) -> None:
+        async def run_async(self) -> None:
             generated = tmp_path / "generated_evaluator.py"
             generated.write_text(self.evaluate_str)
             subprocess.run(
@@ -45,9 +47,13 @@ async def _run_evaluator(
             )
 
     core = ModuleType("shinka.core")
-    monkeypatch.setattr(core, "AsyncEvolutionRunner", LocalRunner, raising=False)
+    monkeypatch.setattr(core, "ShinkaEvolveRunner", LocalRunner, raising=False)
     monkeypatch.setitem(sys.modules, "shinka.core", core)
-    monkeypatch.setattr(shinkaevolve_backend, "_map_config", lambda *args: (None, None, None))
+    monkeypatch.setattr(
+        shinkaevolve_backend,
+        "_map_config",
+        lambda *args: (None, None, None, {"max_evaluation_jobs": 1}),
+    )
     monkeypatch.setattr("skydiscover.optimize.config.bridge_provider_env", lambda config: None)
 
     await shinkaevolve_backend.run(str(program), str(evaluator), Config(), 1, str(tmp_path))
@@ -136,3 +142,51 @@ def evaluate(path):
     results = await _run_evaluator(tmp_path, monkeypatch, evaluator)
     assert json.loads((results / "metrics.json").read_text()) == {"combined_score": 0.5}
     assert json.loads((results / "correct.json").read_text())["correct"] is True
+
+
+@pytest.mark.parametrize("iterations,expected_jobs", [(1, 1), (10, 4)])
+def test_config_maps_evaluation_limit_to_runner(
+    monkeypatch: pytest.MonkeyPatch, iterations: int, expected_jobs: int
+) -> None:
+    # Match the released public config API: no max_parallel_jobs field and
+    # no shinka.core.runner module. The evaluation limit belongs to the runner.
+    @dataclass
+    class EvolutionConfig:
+        num_generations: int
+        results_dir: str
+        job_type: str
+        language: str
+        llm_models: list[str] = field(default_factory=list)
+        task_sys_msg: Optional[str] = None
+
+    @dataclass
+    class DatabaseConfig:
+        num_islands: int = 1
+
+    @dataclass
+    class LocalJobConfig:
+        eval_program_path: str
+        time: str = ""
+
+    for module_name, config_class in (
+        ("shinka.core", EvolutionConfig),
+        ("shinka.database", DatabaseConfig),
+        ("shinka.launch", LocalJobConfig),
+    ):
+        module = ModuleType(module_name)
+        setattr(module, config_class.__name__, config_class)
+        monkeypatch.setitem(sys.modules, module_name, module)
+
+    evo, job, db, runner_kwargs = shinkaevolve_backend._map_config(
+        Config(), iterations, "evaluator.py", "results"
+    )
+
+    assert evo.num_generations == iterations
+    assert evo.results_dir == "results"
+    assert job.eval_program_path == "evaluator.py"
+    assert db.num_islands == 5
+    assert runner_kwargs == {"max_evaluation_jobs": expected_jobs}
+
+
+def test_shinkaevolve_install_hint_uses_published_distribution() -> None:
+    assert get_package_name("shinkaevolve") == "shinka-evolve"
