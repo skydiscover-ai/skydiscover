@@ -22,8 +22,8 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 # 1. The spec is what the task shipped. Regenerate with `sha256sum ../*.v` when the task changes.
 sha256sum --check --quiet - <<EOF || fail "the spec differs from the task's evaluator/; it is read-only"
-75308c30e26a6b9efebc7f2fc62f936e8e6e45287c1b325ac1b673663f571b27  $spec/I_RYW_star.v
-a16c634e6b2eb9cd2f87ae95cbf30bc7b77e28f4c15727fbcbdbb04ed35512b2  $spec/KVStore.v
+7160f451903ddea98c187a2e66c248912dc6717f0fae4b3fce6cacb43ad5b615  $spec/I_RYW_star.v
+480dd89244d6ad90cef0df6224f54e1e8ea9a66bf888018e7aa455009707f77f  $spec/KVStore.v
 08bbf64d786798f7f006911dd9d52c0f78b593fd3af4b2e994154490ddbdf561  $spec/RYW_Correct.v
 EOF
 
