@@ -16,6 +16,7 @@ if str(frontier_cs_path) not in sys.path:
     sys.path.insert(0, str(frontier_cs_path))
 
 from frontier_cs.runner.algorithmic_local import AlgorithmicLocalRunner
+from problem_config import problem_config
 
 
 def run_single_problem(args):
@@ -29,7 +30,7 @@ def run_single_problem(args):
         "initial_program.cpp",
         "evaluator.py",
         "-c",
-        "config.yaml",
+        str(problem_config(p_id)),
         "-s",
         search,
         "-i",

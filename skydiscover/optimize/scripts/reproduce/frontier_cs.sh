@@ -36,8 +36,8 @@ run() {
   local init="$dir/initial_program.py"
   [[ -f "$dir/initial_program.cpp" ]] && init="$dir/initial_program.cpp"
   [[ -f "$dir/initial_prompt.txt" ]] && init="$dir/initial_prompt.txt"
-  local cfg="$dir/config.yaml"
-  [[ -f "$dir/config_${search}.yaml" ]] && cfg="$dir/config_${search}.yaml"
+  local cfg
+  cfg="$(uv run python "$dir/problem_config.py")"  # config.yaml with the problem's statement filled in
   echo "== $search: ${dir#benchmarks/} =="
   uv run skydiscover optimize "$init" "$dir/evaluator.py" \
     -c "$cfg" -s "$search" -m "$MODEL" -i "$ITERATIONS" \
