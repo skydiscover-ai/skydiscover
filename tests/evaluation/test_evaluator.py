@@ -54,3 +54,27 @@ class TestPassesThreshold:
     def test_empty_metrics(self):
         inst = _make_evaluator()
         assert inst._passes_threshold({}, 0.5) is False
+
+
+def test_llm_judge_scores_a_program():
+    import asyncio
+    from types import SimpleNamespace
+
+    from skydiscover.optimize.config import Config
+    from skydiscover.optimize.context_builder.default import DefaultContextBuilder
+    from skydiscover.optimize.evaluation.llm_judge import LLMJudge
+    from skydiscover.optimize.llm.base import LLMResponse
+
+    seen = {}
+
+    async def generate_all(system, messages):
+        seen["system"] = system
+        return [LLMResponse(text='{"readability": 0.5, "reasoning": "short"}')]
+
+    ctx = DefaultContextBuilder(Config())  # built as the discovery controller builds it
+    ctx.set_templates("evaluator_system_message")
+    pool = SimpleNamespace(generate_all=generate_all, weights=[1.0])
+    result = asyncio.run(LLMJudge(pool, ctx).evaluate("def f(): pass"))
+    assert result.metrics == {"readability": 0.5}
+    assert result.artifacts == {"reasoning": "short"}
+    assert seen["system"] == ctx.template_manager.get_template("evaluator_system_message")
