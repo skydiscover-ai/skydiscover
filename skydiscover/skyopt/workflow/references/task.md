@@ -108,6 +108,8 @@ a seed, a pregate, per-case detail, perturbed inputs, and coverage regions, is `
 - Containers do not: `evaluate` stops each one it starts, in a `finally`, before the timeout.
 - A grade runs `evaluator.py` under `python -I`: it imports from its own directory and
   site-packages, not from `PYTHONPATH`, which reaches only the processes it starts.
+- Run the graded code in its own process, as the minimal evaluator does. Code that `evaluate`
+  imports runs inside the grade and can print a result of its own.
 - `evaluate` never writes the task directory: `grade.py` and `finalize.py` refuse to run once it
   changes.
 
