@@ -1,0 +1,30 @@
+Triage View
+Mode: single-trace
+Framework: SGLang
+Input traces: scratch/prof/1792766769.0-TP-0-EP-0.trace.json.gz
+Model: Qwen/Qwen2.5-0.5B-Instruct
+
+Kernel Table
+##### extend/prefill
+| Kernel | Category | GPU time | Share | Launches | Python location (site share) | CPU op |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| Cijk_Alik_Bljk_HHS_BH_MT128x128x16_MI32x32x8x1 | gemm | 37.00 ms | 37.0% | 420 | python/sglang/srt/layers/linear.py:125 apply (site share 100%) | aten::mm |
+| ck_tile_fmha_fwd_d128 | attention | 30.00 ms | 30.0% | 64 | python/sglang/srt/layers/radix_attention.py:88 forward (site share 100%) | sglang::fwd |
+| rccl_AllReduce_Sum_bf16_RING_LL | communication | 20.00 ms | 20.0% | 128 | python/sglang/srt/distributed/parallel_state.py:301 all_reduce (site share 100%) | c10d::allreduce_ |
+| void at::native::vectorized_elementwise_kernel<4, ...> | elementwise | 8.00 ms | 8.0% | 500 | python/sglang/srt/layers/activation.py:40 forward (site share 100%) | aten::mul |
+##### decode
+| Kernel | Category | GPU time | Share | Launches | Python location (site share) | CPU op |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| wvSplitK_hf_sml_bf16 | gemm | 9.00 ms | 45.0% | 900 | python/sglang/srt/layers/linear.py:125 apply (site share 100%) | aten::mm |
+| pa_decode_kernel_d128 | attention | 6.00 ms | 30.0% | 300 | python/sglang/srt/layers/radix_attention.py:92 forward (site share 100%) | sglang::pa_fwd |
+| rccl_AllReduce_Sum_bf16_RING_LL | communication | 4.00 ms | 20.0% | 128 | python/sglang/srt/distributed/parallel_state.py:301 all_reduce (site share 100%) | c10d::allreduce_ |
+
+Overlap Opportunity Table
+| Priority | Verdict | Kernel | Python scope | Formal signal | Dep risk | Recommendation |
+| --- | --- | --- | --- | --- | --- | --- |
+| - | - | No rows cleared the 1.0% reporting bar. Use mapping/formal mode for overlap attribution. | - | - | - | - |
+
+Fuse Opportunity Table
+| Pattern | Confidence | Related GPU time | Share | Evidence kernels | Current kernel Python location | Candidate fused Python path | Rationale |
+| --- | --- | ---: | ---: | --- | --- | --- | --- |
+| Fused MoE grouped-topk / gate kernels | Confirmed | 2.00 ms | 2.0% | - | - | - | - |

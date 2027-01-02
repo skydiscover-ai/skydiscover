@@ -48,6 +48,9 @@ external = [
     "litellm>=1.81",  # gepa[full] needs litellm, but uv override-dependencies strips the [full] extra
     "alpha-evolve",
 ]
+skyopt = [
+    "scipy>=1.11.0",
+]
 dev = [
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",
@@ -200,6 +203,12 @@ skydiscover = [
     "optimize/search/claude_code/runner_image/*",
     "optimize/extras/external/defaults/*.yaml",
     "optimize/extras/monitor/dashboard.html",
+    "skyopt/*.md",
+    "skyopt/workflow/**/*.md",
+    "skyopt/workflow/**/*.sh",
+    "skyopt/workflow/**/*.json",
+    "skyopt/workflow/**/*.patch",
+    "skyopt/workflow/.claude-plugin/*.json",
 ]
 
 [tool.setuptools.dynamic]
