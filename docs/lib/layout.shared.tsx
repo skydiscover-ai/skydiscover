@@ -11,6 +11,7 @@ export function baseOptions(): BaseLayoutProps {
     links: [
       { text: 'Optimize', url: '/docs/optimize' },
       { text: 'Synthesize', url: '/docs/synthesize' },
+      { text: 'SkyOpt', url: '/docs/skyopt' },
       { text: 'Blog', url: 'https://skydiscover-ai.github.io/blogs.html', external: true },
     ],
     githubUrl: 'https://github.com/skydiscover-ai/skydiscover',

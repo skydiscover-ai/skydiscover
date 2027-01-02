@@ -4,6 +4,9 @@ Build a distributed key-value store that guarantees read-your-writes, together w
 that it does. The test is the proof assistant: the result is accepted only if the proof holds.
 Needs [Rocq](https://rocq-prover.org) installed.
 
+This example is a simplified version of the IDS workflow; see the
+[paper](https://arxiv.org/abs/2605.23109) for the full system.
+
 ## Run it
 
 Wire the skill once with `uv run skydiscover init` and restart your coding agent (see the
@@ -28,6 +31,7 @@ SKYDISCOVER_IMPL=outputs/synthesize/<slug>_<timestamp>/best/artifact bash skydis
 | `evaluator/` | the spec, read-only: the interface (`KVStore.v`), the abstract semantics to refine (`I_RYW_star.v`), and the theorem to prove (`RYW_Correct.v`) |
 | `evaluator/tests/proof.sh` | the one test: builds the spec and the agent's `RYW_Impl.v`, `RYW_Refinement.v`, `RYW_Examples.v` from an empty directory, then checks for escape hatches, smuggled axioms, and that the example is real |
 | `evaluator/tests/test.sh` | runs the tests against `$SKYDISCOVER_IMPL` |
+| `ids-suite/` | the IDS suite specifications (RYW, MW, MR, CC, LCC), with their own build |
 
 ## Set up your own
 

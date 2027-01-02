@@ -5063,6 +5063,10 @@ prompt-optimization = [
     { name = "pystemmer" },
     { name = "ujson" },
 ]
+skyopt = [
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -5110,6 +5114,7 @@ requires-dist = [
     { name = "requests", marker = "extra == 'dev'", specifier = ">=2.28.0" },
     { name = "scikit-learn", marker = "extra == 'math'", specifier = ">=1.0.0" },
     { name = "scipy", marker = "extra == 'math'", specifier = ">=1.11.0" },
+    { name = "scipy", marker = "extra == 'skyopt'", specifier = ">=1.11.0" },
     { name = "skypilot", marker = "extra == 'frontier-cs'", specifier = ">=0.10.5" },
     { name = "sympy", marker = "extra == 'math'", specifier = ">=1.14.0" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=1.1.0" },
@@ -5119,7 +5124,7 @@ requires-dist = [
     { name = "types-pyyaml", marker = "extra == 'dev'", specifier = ">=6.0" },
     { name = "ujson", marker = "extra == 'prompt-optimization'", specifier = ">=5.11.0" },
 ]
-provides-extras = ["math", "adrs", "external", "dev", "frontier-cs", "prompt-optimization"]
+provides-extras = ["math", "adrs", "external", "skyopt", "dev", "frontier-cs", "prompt-optimization"]
 
 [[package]]
 name = "skypilot"

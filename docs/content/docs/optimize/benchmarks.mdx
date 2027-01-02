@@ -1,11 +1,11 @@
 ---
 title: "Benchmarks"
-description: "Hundreds of optimization tasks across ten suites: math, systems, algorithms, and reasoning."
+description: "Hundreds of optimization tasks across twelve suites: math, systems, algorithms, and reasoning."
 ---
 
 The [`benchmarks/`](https://github.com/skydiscover-ai/skydiscover/tree/main/benchmarks)
-directory ships hundreds of tasks across ten suites, each with an evaluator and usually a seed program and config, so
-results are reproducible and comparisons between algorithms are fair.
+directory ships hundreds of tasks across twelve suites, each with an evaluator and usually a seed
+program and config, so results are reproducible and comparisons between algorithms are fair.
 
 ## Suites
 
@@ -21,6 +21,8 @@ results are reproducible and comparisons between algorithms are fair.
 | 🎨 | `image_gen/` | Creative | 1 | AI image generation evolution |
 | 💬 | `prompt_optimization/` | NLP | 1 | HotPotQA prompt evolution |
 | ⚛️ | `qnn_circuit_topology/` | Quantum | 1 | QNN ansatz topology discovery |
+| 🔁 | `hotloop/` | Systems | 1 | Four C kernels scored by instruction count; the [SkyOpt](/docs/skyopt) demo |
+| 📡 | `serving/` | Serving | 1 | A model-serving template run with [SkyOpt](/docs/skyopt) |
 
 ## Dependency extras
 

@@ -1,11 +1,12 @@
 ---
 title: "Installation"
-description: "Install SkyDiscover once, then set up the half you need."
+description: "Install SkyDiscover once, then set up the part you need."
 ---
 
-SkyDiscover has two halves, Optimize and Synthesize. They share one install: clone the repo and run
-`uv sync`. From there, Optimize needs an LLM API key and Synthesize needs a coding agent. Install
-once below, then set up the half you need.
+SkyDiscover has two parts, Optimize (evolutionary search and SkyOpt) and Synthesize, and one install:
+clone the repo and run `uv sync`. From there, evolutionary search needs an LLM API key, SkyOpt
+needs Claude Code on Linux, and Synthesize needs a coding agent. Install once below, then set up
+the part you need.
 
 ## Requirements
 
@@ -13,6 +14,7 @@ once below, then set up the half you need.
 - [uv](https://docs.astral.sh/uv/)
 - For Optimize: an LLM API key (OpenAI, Anthropic, Gemini, or a local server)
 - For Synthesize: a coding agent (Claude Code, Codex, Cursor, or pi)
+- For SkyOpt: Claude Code, on Linux
 - Optional: [Docker](https://docs.docker.com/get-docker/), for containerized evaluators and Harbor tasks
 
 ## Install SkyDiscover
@@ -90,3 +92,14 @@ If you installed the Claude Code plugin above, skip `init`: the plugin already p
 
 The [Synthesize Quick Start](/docs/synthesize/quick-start) sets up your coding agent and walks you
 through your first build.
+
+## For SkyOpt
+
+SkyOpt runs in Claude Code and needs one extra:
+
+```bash
+uv sync --extra skyopt
+uv run skydiscover init --agent claude
+```
+
+The [SkyOpt Quick Start](/docs/skyopt/quick-start) runs the demo.
