@@ -17,9 +17,10 @@ There are three formats. Optimize detects which one you are using from the path 
 | **Harbor task** | External benchmark suites | Task directory (must contain `instruction.md` + `tests/` + `environment/Dockerfile`) |
 
 <Callout type="warn">
-  Candidate programs are LLM-generated code. The Python-function format runs them in a
-  subprocess on your host without sandboxing; prefer the containerized or Harbor formats
-  when isolation matters.
+  Candidate programs are LLM-generated code. The Python-function format calls `evaluate()`
+  inside the SkyDiscover process without sandboxing, so candidate code it imports runs there,
+  with your environment. Run the candidate in a subprocess from `evaluate()`, or prefer the
+  containerized or Harbor formats when isolation matters.
 </Callout>
 
 ## Python function evaluator
