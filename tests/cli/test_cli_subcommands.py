@@ -9,6 +9,10 @@ gone, so there is exactly one way to invoke each.
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+
 import pytest
 
 from skydiscover import main as entry
@@ -94,3 +98,22 @@ def test_every_known_external_backend_is_selectable_by_flag():
 def test_alphaevolve_is_accepted_by_the_parser():
     args = cli.parse_args(["evaluator.py", "--search", "alphaevolve"])
     assert args.search == "alphaevolve"
+
+
+def test_optimize_loads_the_dotenv_in_the_working_directory(tmp_path):
+    (tmp_path / ".env").write_text("SKYDISCOVER_DOTENV_PROBE=loaded\n")
+    # A script file, like the console script: under `python -c`, dotenv searches differently.
+    script = tmp_path / "run.py"
+    script.write_text(
+        "import os\n"
+        "from unittest import mock\n"
+        "from skydiscover.optimize import cli\n"
+        "with mock.patch.object(cli, 'main_async', mock.AsyncMock(return_value=0)):\n"
+        "    cli.main([])\n"
+        "print(os.environ.get('SKYDISCOVER_DOTENV_PROBE'))\n"
+    )
+    env = {k: v for k, v in os.environ.items() if k != "SKYDISCOVER_DOTENV_PROBE"}
+    run = subprocess.run(
+        [sys.executable, str(script)], cwd=tmp_path, env=env, capture_output=True, text=True
+    )
+    assert run.stdout.strip() == "loaded", run.stderr

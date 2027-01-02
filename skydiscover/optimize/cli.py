@@ -9,7 +9,7 @@ import sys
 import traceback
 from typing import List, Optional
 
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
 from skydiscover import Runner
 from skydiscover.optimize.benchmarks.resolution import resolve_benchmark_problem
@@ -117,7 +117,7 @@ def parse_args(argv: Optional[List[str]] = None, prog: Optional[str] = None) -> 
 
 def main(argv: Optional[List[str]] = None, prog: Optional[str] = None) -> int:
     """Synchronous entry point for ``skydiscover optimize``."""
-    load_dotenv()
+    load_dotenv(find_dotenv(usecwd=True))
     return asyncio.run(main_async(argv, prog))
 
 
