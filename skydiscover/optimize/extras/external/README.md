@@ -84,6 +84,13 @@ search:
 
 Multi-patch evolution (diff 60%, full 30%, cross 10%) with dynamic LLM selection via UCB1 strategy. Meta-model guidance every 10 generations. Code-embedding deduplication at threshold 0.995.
 
+For a plain `evaluate(path) -> dict` evaluator, the generated CLI writes the metrics
+and a separate correctness verdict for ShinkaEvolve. A finite numeric
+`combined_score` is valid even if zero or negative, provided the evaluator reports
+no error, any non-null `validity` metric is positive, and any non-null
+`judge_result` is `ACCEPTED`. An evaluator with its own CLI remains responsible for writing both
+`metrics.json` and `correct.json`.
+
 ### Usage
 
 ```bash
