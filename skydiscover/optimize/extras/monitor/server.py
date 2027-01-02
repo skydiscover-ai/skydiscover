@@ -23,11 +23,25 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
+from urllib.parse import urlsplit
 
 logger = logging.getLogger(__name__)
 
 DASHBOARD_PATH = Path(__file__).parent / "dashboard.html"
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+IMAGE_MIME = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+    "gif": "image/gif",
+}
+
+
+def _same_origin(headers: Dict[str, str]) -> bool:
+    """Only the dashboard this server serves may open the socket, not another web page."""
+    origin = headers.get("origin")
+    return origin is None or urlsplit(origin).netloc == headers.get("host")
 
 
 def _ws_accept_key(client_key: str) -> str:
@@ -368,6 +382,10 @@ class MonitorServer:
         headers: Dict[str, str],
     ) -> None:
         """Complete the WebSocket handshake and enter the read loop."""
+        if not _same_origin(headers):
+            writer.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+            await writer.drain()
+            return
         key = headers.get("sec-websocket-key", "")
         accept = _ws_accept_key(key)
         handshake = (
@@ -506,20 +524,14 @@ class MonitorServer:
         elif t == "request_image":
             image_path = msg.get("image_path", "")
             program_id = msg.get("program_id", "")
-            if image_path and os.path.exists(image_path):
+            ext = os.path.splitext(image_path)[1].lstrip(".").lower()
+            if ext in IMAGE_MIME and os.path.isfile(image_path):
                 try:
                     import base64 as _b64
 
                     with open(image_path, "rb") as _f:
                         img_data = _b64.b64encode(_f.read()).decode()
-                    ext = os.path.splitext(image_path)[1].lstrip(".").lower()
-                    mime = {
-                        "png": "image/png",
-                        "jpg": "image/jpeg",
-                        "jpeg": "image/jpeg",
-                        "webp": "image/webp",
-                        "gif": "image/gif",
-                    }.get(ext, "image/png")
+                    mime = IMAGE_MIME[ext]
                     await self._ws_send(
                         writer,
                         json.dumps(
