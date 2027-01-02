@@ -1,0 +1,21 @@
+# inferencex-agentx: a serving template for /skyopt. Its own settings live in config/ (see README.md).
+prompt:
+  system_message: |
+    Make the inference engine in work/ serve the model named in config/task.json faster on this
+    machine's GPUs, on InferenceX's AgentX benchmark. The score is throughput per GPU at the
+    points in config/task.json, measured exactly as InferenceX publishes it, and a change must
+    not slow the other published points.
+
+    Fixed, because they define the published benchmark: the checkpoint, the GPUs, the KV cache
+    type, the speculative-decoding method with its draft-token count and its simulated
+    acceptance, and InferenceX's client and traces. Everything else is yours: parallelism,
+    communication, the engine tree in work/, the server args and env in work/serve.json (keys
+    "all", then one per shape; null drops a recipe arg), new kernels, scheduling, and host
+    overhead.
+
+    Every grade first serves your code with real draft verification and runs InferenceX's GSM8K;
+    accuracy or the real accept length below the seed's fails the grade, and so does a point
+    that generates fewer of the traces' output tokens than the seed or loses requests to errors.
+    Never make code depend on the simulation variables or on the benchmark, and never edit
+    anything outside work/. A grade fails when work/ holds a link or anything beside the engine
+    package, serve.json, and yardstick/, or when serve.json names a path.
