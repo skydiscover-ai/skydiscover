@@ -50,7 +50,7 @@ from skydiscover.optimize.search.my_algo.database import MyDatabase
 register_database("my_algo", MyDatabase)
 ```
 
-That is all. `--search my_algo` now works.
+Now `search.type: my_algo` works in a config file. For the `--search my_algo` flag, also add the name to `_SEARCH_CHOICES` in `skydiscover/optimize/cli.py`.
 
 Examples at this level: `topk/` (56 lines), `best_of_n/` (85 lines), `beam_search/` (527 lines).
 

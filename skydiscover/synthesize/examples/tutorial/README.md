@@ -60,7 +60,7 @@ This symlinks the `/skysynth` skill and its agent roles (Spec Builder, Planner, 
 
 ## Step 2: Kick off the run
 
-Start Claude Code in the directory and send the prompt: one sentence saying what you want. We recommend running the tutorial on **Claude Sonnet 5** (`--model claude-sonnet-5`): the build loop makes many agent calls over a few hours, and Sonnet 5 handles it well at a fraction of the cost of Opus. The agents compile, benchmark, and run candidates, so grant tool permissions as you are comfortable; the scripted demo and notebook run with `--dangerously-skip-permissions` inside a sandbox for exactly this reason.
+Start Claude Code in the directory and send the prompt: one sentence saying what you want. We recommend running the tutorial on **Claude Sonnet 5** (`--model claude-sonnet-5`): the build loop makes many agent calls over a few hours, and Sonnet 5 handles it well at a fraction of the cost of Opus. The agents compile, benchmark, and run candidates, so grant tool permissions as you are comfortable. The command below, the scripted demo, and the notebook all use `--dangerously-skip-permissions`, so run them inside a sandbox such as a container or VM.
 
 ```bash
 claude --model claude-sonnet-5 --dangerously-skip-permissions
